@@ -23,7 +23,7 @@ export default function RootLayout({ children }) {
                 className="brand__logo brand__logo--xl"
               />
               <div className="brand__text">
-                <div className="brand__title">De Groene Appel</div>
+                <div className="brand__title">De Groene Appel van sjors en wes</div>
                 <div className="brand__subtitle">diëtistenpraktijk</div>
               </div>
             </a>
