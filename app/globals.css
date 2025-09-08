@@ -1,0 +1,184 @@
+/* ==== React Big Calendar basisstijl (moet als eerste) ==== */
+@import 'react-big-calendar/lib/css/react-big-calendar.css';
+@import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
+
+/* ================== Basis & variabelen =================== */
+:root{
+  --brand-green: #A6CE39;         /* appelgroen */
+  --brand-green-2: #8FC31F;       /* iets donkerder */
+  --brand-green-3: #dff1b1;       /* zachte tint */
+  --brand-pink: #FF3B8D;          /* roze uit het logo */
+  --text: #1e1f23;
+  --muted: #6b7280;
+  --bg: #f7f7f8;
+  --card: #ffffff;
+  --line: #e6e7eb;
+  --shadow: 0 10px 30px rgba(26,31,41,.08);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body{
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a{ color: inherit; text-decoration: none; }
+a:hover{ text-decoration: underline; }
+
+/* ===================== Layout helpers ==================== */
+.container{
+  width: min(1100px, 92vw);
+  margin: 18px auto 32px;
+}
+
+.page-header{
+  display: flex; align-items: center; gap: 16px;
+  margin: 6px 0 14px;
+}
+.page-title{
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: 700;
+  margin: 0;
+}
+
+.card{
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+/* ======================= Topbar ========================== */
+.topbar{
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Grid: [spacer] [brand center] [nav right] */
+.topbar__inner{
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 10px 0;
+}
+.topbar__spacer{}
+
+/* Merk/Logo gecentreerd */
+.brand{ display: flex; align-items: center; gap: 12px; }
+.brand--center{ justify-self: center; }
+.brand__logo{ width: 40px; height: 40px; object-fit: contain; }
+.brand__logo--xl{ width: 64px; height: 64px; } /* groter logo */
+.brand__title{ font-weight: 700; }
+.brand__subtitle{
+  color: var(--muted); font-size: 12px; line-height: 1;
+  border-bottom: 3px solid var(--brand-pink);
+  display: inline-block; padding-bottom: 1px;
+}
+
+/* Nav rechts */
+.nav{ justify-self: end; display: flex; gap: 16px; }
+.nav__link{ color: var(--text); opacity:.85 }
+.nav__link:hover{ opacity: 1; }
+
+/* ===================== Form & buttons ==================== */
+.select{
+  appearance: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 9px 12px;
+  border-radius: 12px;
+  outline: none;
+  transition: box-shadow .15s ease, border-color .15s ease, background .15s ease;
+}
+.select:focus{
+  border-color: var(--brand-green-2);
+  box-shadow: 0 0 0 4px rgba(166,206,57,.18);
+}
+button.select{ cursor: pointer; }
+button.select:hover{ background: #f8faf8; }
+label{ font-size: 13px; color: var(--muted); }
+
+/* ==================== Modal (net) ======================== */
+.modal-overlay{
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,.35);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal{
+  background: #fff; width: min(520px, 92vw);
+  border-radius: 16px; padding: 18px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  border: 1px solid var(--line);
+}
+.modal-actions{
+  display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;
+}
+.modal .select{ width: 100%; }
+
+/* ============== React Big Calendar theming =============== */
+/* toolbar */
+.rbc-toolbar{
+  margin-bottom: 10px !important;
+  gap: 8px; flex-wrap: wrap;
+}
+.rbc-toolbar .rbc-toolbar-label{
+  background: #e8f4dc;
+  color: #3c4a18;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.rbc-toolbar button{
+  border: 1px solid var(--line); background: #fff; color: var(--text);
+  border-radius: 12px; padding: 6px 10px;
+  transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.rbc-toolbar button:hover{ background: #f7faf6; }
+.rbc-toolbar button.rbc-active{
+  background: var(--brand-green); color: #fff; border-color: var(--brand-green);
+  box-shadow: 0 0 0 3px rgba(166,206,57,.2);
+}
+
+/* grid/slots */
+.rbc-time-view, .rbc-month-view{
+  background:#fff; border-radius: 12px; border: 1px solid var(--line);
+  overflow: hidden;
+}
+.rbc-time-header, .rbc-header{
+  background: #fbfdf7; border-bottom: 1px solid var(--line);
+}
+.rbc-time-content{
+  border-top: 1px solid var(--line);
+}
+.rbc-time-gutter .rbc-timeslot-group{ border-color: var(--line); }
+.rbc-timeslot-group{ border-bottom: 1px solid var(--line); }
+.rbc-time-slot{ border-top: 1px solid var(--line); }
+.rbc-today{ background: #fbfff3; }
+.rbc-off-range-bg{ background:#fafafa; }
+
+/* events */
+.rbc-event{
+  background: var(--brand-green);
+  border: none; color:#1b2a09; font-weight: 600;
+}
+.rbc-event.rbc-selected{ background: var(--brand-green-2); }
+.rbc-event-content{ padding: 0 4px; }
+.rbc-event-label{ display: none; } /* tijdlabel in event verbergen */
+
+/* agenda-variant */
+.rbc-agenda-view{ border-radius: 12px; overflow: hidden; }
+.rbc-agenda-view table{ border-color: var(--line); }
+.rbc-agenda-time-cell, .rbc-agenda-date-cell{ color: var(--muted); }
+
+/* kleine util */
+.badge{
+  background: var(--brand-green-3);
+  color: #31440c; padding: 4px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600;
+}
