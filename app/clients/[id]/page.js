@@ -1,35 +1,41 @@
+// app/clients/[id]/page.js
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-export default function ClientDetail({ params }) {
+export default function ClientPage({ params }) {
   const id = Number(params.id);
-  const [c, setC] = useState(null);
+  const [client, setClient] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  async function load() {
-    const res = await fetch(`/api/clients/${id}`);
-    if (res.ok) setC(await res.json());
-  }
-  useEffect(() => { load(); }, [id]);
+  const refresh = useCallback(async () => {
+    const res = await fetch(`/api/clients/${id}`, { cache: 'no-store' });
+    if (res.ok) setClient(await res.json());
+  }, [id]);
 
-  function onChange(field, value) {
-    setC((prev) => ({ ...prev, [field]: value }));
-  }
+  useEffect(() => { refresh(); }, [refresh]);
+
+  const update = (field, value) => setClient((prev) => ({ ...prev, [field]: value }));
 
   async function save() {
+    if (!client) return;
     setSaving(true);
     await fetch(`/api/clients/${id}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        naam: c.naam, email: c.email, telefoon: c.telefoon,
-        adres: c.adres, notities: c.notities, geslacht: c.geslacht,
-        geboortedatum: c.geboortedatum ? c.geboortedatum : null,
-        dietistId: c.dietistId
+        naam: client.naam ?? '',
+        email: client.email ?? null,
+        telefoon: client.telefoon ?? null,
+        adres: client.adres ?? null,
+        notities: client.notities ?? null,
+        geslacht: client.geslacht ?? 'ONBEKEND',
+        geboortedatum: client.geboortedatum || null,
+        dietistId: Number(client.dietistId) || null,
       }),
     });
     setSaving(false);
-    load();
+    refresh();
   }
 
   async function uploadPhoto(file) {
@@ -40,32 +46,31 @@ export default function ClientDetail({ params }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ imageBase64: reader.result }),
       });
-      load();
+      refresh();
     };
     reader.readAsDataURL(file);
   }
 
-  // Metingen
-  const [m, setM] = useState({ lengteCm: '', gewichtKg: '' });
+  const [nieuwMeting, setNieuwMeting] = useState({ lengteCm: '', gewichtKg: '' });
   async function addMeting() {
     await fetch(`/api/clients/${id}/metrics`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        lengteCm: m.lengteCm ? Number(m.lengteCm) : null,
-        gewichtKg: m.gewichtKg ? Number(m.gewichtKg) : null,
+        lengteCm: nieuwMeting.lengteCm ? Number(nieuwMeting.lengteCm) : null,
+        gewichtKg: nieuwMeting.gewichtKg ? Number(nieuwMeting.gewichtKg) : null,
       }),
     });
-    setM({ lengteCm: '', gewichtKg: '' });
-    load();
+    setNieuwMeting({ lengteCm: '', gewichtKg: '' });
+    refresh();
   }
 
-  if (!c) return <div>Laden…</div>;
+  if (!client) return <div>Laden…</div>;
 
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">#{c.id} {c.naam}</h1>
+        <h1 className="page-title">#{client.id} {client.naam}</h1>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
           <button className="select" onClick={save} disabled={saving}>
             {saving ? 'Opslaan…' : 'Opslaan'}
@@ -75,12 +80,21 @@ export default function ClientDetail({ params }) {
 
       <div className="card" style={{ display: 'grid', gridTemplateColumns: '220px 1fr', gap: 20 }}>
         <div style={{ textAlign: 'center' }}>
-          <img src={c.fotoUrl || '/images/avatar-placeholder.svg'} alt="" className="avatar avatar--xl" />
+          {/* bewust <img> gelaten i.v.m. eenvoudige upload/preview; is prima */}
+          <img
+            src={client.fotoUrl || '/images/avatar-placeholder.svg'}
+            alt=""
+            className="avatar avatar--xl"
+          />
           <div style={{ marginTop: 8 }}>
             <label className="select" style={{ display: 'inline-block', cursor: 'pointer' }}>
               Profielfoto kiezen
-              <input type="file" accept="image/*" style={{ display: 'none' }}
-                onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])}/>
+              <input
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])}
+              />
             </label>
           </div>
         </div>
@@ -89,50 +103,63 @@ export default function ClientDetail({ params }) {
           <div className="grid-2">
             <div>
               <label>Naam</label>
-              <input className="select" value={c.naam || ''} onChange={(e) => onChange('naam', e.target.value)} />
+              <input className="select" value={client.naam || ''} onChange={(e) => update('naam', e.target.value)} />
             </div>
             <div>
               <label>E-mail</label>
-              <input className="select" value={c.email || ''} onChange={(e) => onChange('email', e.target.value)} />
+              <input className="select" value={client.email || ''} onChange={(e) => update('email', e.target.value)} />
             </div>
           </div>
 
           <div className="grid-2">
             <div>
               <label>Telefoon</label>
-              <input className="select" value={c.telefoon || ''} onChange={(e) => onChange('telefoon', e.target.value)} />
+              <input className="select" value={client.telefoon || ''} onChange={(e) => update('telefoon', e.target.value)} />
             </div>
             <div>
               <label>Geboortedatum</label>
-              <input type="date" className="select"
-                value={c.geboortedatum ? c.geboortedatum.substring(0,10) : ''}
-                onChange={(e) => onChange('geboortedatum', e.target.value)} />
+              <input
+                type="date"
+                className="select"
+                value={client.geboortedatum ? client.geboortedatum.substring(0, 10) : ''}
+                onChange={(e) => update('geboortedatum', e.target.value)}
+              />
             </div>
           </div>
 
           <div className="grid-2">
             <div>
               <label>Geslacht</label>
-              <select className="select" value={c.geslacht || 'ONBEKEND'}
-                onChange={(e) => onChange('geslacht', e.target.value)}>
-                <option>MAN</option><option>VROUW</option><option>OVERIG</option><option>ONBEKEND</option>
+              <select
+                className="select"
+                value={client.geslacht || 'ONBEKEND'}
+                onChange={(e) => update('geslacht', e.target.value)}
+              >
+                <option value="MAN">MAN</option>
+                <option value="VROUW">VROUW</option>
+                <option value="OVERIG">OVERIG</option>
+                <option value="ONBEKEND">ONBEKEND</option>
               </select>
             </div>
             <div>
-              <label>DietistId</label>
-              <input className="select" type="number" value={c.dietistId || 1}
-                onChange={(e) => onChange('dietistId', Number(e.target.value))} />
+              <label>Diëtist-ID</label>
+              <input
+                className="select"
+                type="number"
+                value={client.dietistId ?? ''}
+                onChange={(e) => update('dietistId', Number(e.target.value))}
+              />
             </div>
           </div>
 
           <div>
             <label>Adres</label>
-            <input className="select" value={c.adres || ''} onChange={(e) => onChange('adres', e.target.value)} />
+            <input className="select" value={client.adres || ''} onChange={(e) => update('adres', e.target.value)} />
           </div>
 
           <div>
             <label>Notities</label>
-            <textarea className="select" rows={5} value={c.notities || ''} onChange={(e) => onChange('notities', e.target.value)} />
+            <textarea className="select" rows={5} value={client.notities || ''} onChange={(e) => update('notities', e.target.value)} />
           </div>
         </div>
       </div>
@@ -143,11 +170,19 @@ export default function ClientDetail({ params }) {
         <div className="grid-2" style={{ marginBottom: 10 }}>
           <div>
             <label>Lengte (cm)</label>
-            <input className="select" value={m.lengteCm} onChange={(e) => setM({ ...m, lengteCm: e.target.value })} />
+            <input
+              className="select"
+              value={nieuwMeting.lengteCm}
+              onChange={(e) => setNieuwMeting({ ...nieuwMeting, lengteCm: e.target.value })}
+            />
           </div>
           <div>
             <label>Gewicht (kg)</label>
-            <input className="select" value={m.gewichtKg} onChange={(e) => setM({ ...m, gewichtKg: e.target.value })} />
+            <input
+              className="select"
+              value={nieuwMeting.gewichtKg}
+              onChange={(e) => setNieuwMeting({ ...nieuwMeting, gewichtKg: e.target.value })}
+            />
           </div>
         </div>
         <button className="select" onClick={addMeting}>Meting toevoegen</button>
@@ -158,11 +193,10 @@ export default function ClientDetail({ params }) {
               <tr><th>Datum</th><th>Lengte (cm)</th><th>Gewicht (kg)</th><th>BMI</th></tr>
             </thead>
             <tbody>
-              {c.meningen?.length === 0 && (
+              {(!client.metingen || client.metingen.length === 0) && (
                 <tr><td colSpan={4} style={{ color: 'var(--muted)' }}>Nog geen metingen.</td></tr>
               )}
-              {c.metinge?.map?.(() => null)}
-              {c.metingen?.map((x) => (
+              {client.metingen?.map((x) => (
                 <tr key={x.id}>
                   <td>{new Date(x.datum).toLocaleString('nl-NL')}</td>
                   <td>{x.lengteCm ?? '—'}</td>

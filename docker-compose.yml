@@ -1,0 +1,18 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dietagenda-app
+    ports:
+      - "3004:3000"
+    environment:
+      DATABASE_URL: "file:./dev.db"
+      NODE_ENV: "production"
+      PORT: "3000"
+    volumes:
+      - "./data/dev.db:/app/prisma/dev.db"
+      - "./data/uploads:/app/public/uploads"
+    restart: unless-stopped

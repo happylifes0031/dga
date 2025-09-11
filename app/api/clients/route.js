@@ -1,34 +1,60 @@
-import prisma from '@/lib/db';
+// app/api/clients/route.js
+import prisma from '../../../lib/db.js';
 
+// GET /api/clients?dietistId=1  -> lijst cliënten (optioneel filter)
 export async function GET(req) {
   const { searchParams } = new URL(req.url);
-  const dietistId = searchParams.get('dietistId');
-  const q = searchParams.get('q');
+  const dietistIdParam = searchParams.get('dietistId');
 
-  const where = {};
-  if (dietistId) where.dietistId = Number(dietistId);
-  if (q) where.naam = { contains: q, mode: 'insensitive' };
+  let where = {};
+  if (dietistIdParam) {
+    const dietistId = Number(dietistIdParam);
+    if (!Number.isNaN(dietistId)) where.dietistId = dietistId;
+  }
 
-  const items = await prisma.client.findMany({
+  const clients = await prisma.client.findMany({
     where,
     orderBy: { id: 'asc' },
-    select: { id: true, naam: true, email: true, fotoUrl: true, dietistId: true },
+    select: {
+      id: true,
+      naam: true,
+      email: true,
+      dietistId: true,
+      publicId: true,
+      aangemaaktOp: true,
+    },
   });
-  return Response.json(items);
+
+  return Response.json(clients);
 }
 
+// POST /api/clients  -> nieuwe cliënt
+// body: { naam, email?, dietistId }
 export async function POST(req) {
   const body = await req.json();
-  const data = {
-    naam: body.naam?.trim() || 'Nieuwe cliënt',
-    email: body.email || null,
-    telefoon: body.telefoon || null,
-    geboortedatum: body.geboortedatum ? new Date(body.geboortedatum) : null,
-    geslacht: body.geslacht || 'ONBEKEND',
-    adres: body.adres || null,
-    notities: body.notities || null,
-    dietistId: Number(body.dietistId || 1),
-  };
-  const c = await prisma.client.create({ data });
-  return Response.json(c, { status: 201 });
+  const naam = (body?.naam || '').trim();
+  const dietistId = Number(body?.dietistId);
+
+  if (!naam || Number.isNaN(dietistId)) {
+    return new Response('naam en/of dietistId ontbreekt of ongeldig', { status: 400 });
+  }
+
+  const client = await prisma.client.create({
+    data: {
+      naam,
+      email: body?.email ?? null,
+      dietistId,
+      publicId: crypto.randomUUID(),
+    },
+    select: {
+      id: true,
+      naam: true,
+      email: true,
+      dietistId: true,
+      publicId: true,
+      aangemaaktOp: true,
+    },
+  });
+
+  return Response.json(client, { status: 201 });
 }
