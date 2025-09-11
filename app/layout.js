@@ -1,5 +1,7 @@
 // app/layout.js
 import './globals.css';
+import Image from 'next/image';
+import Link from 'next/link';
 
 export const metadata = {
   title: 'De Groene Appel – Agenda',
@@ -12,26 +14,24 @@ export default function RootLayout({ children }) {
       <body>
         <header className="topbar">
           <div className="container topbar__inner">
-            {/* Linkerkolom (lege spacer) */}
-            <div className="topbar__spacer" />
-
-            {/* Midden: merk/ logo gecentreerd */}
-            <a href="/" className="brand brand--center">
-              <img
-                src="/logoappel.jpg?v=2"       // bestand plaatsen in /public
+            <div className="brand brand--center">
+              <Image
+                src="/logoappel.jpg"
                 alt="De Groene Appel"
-                className="brand__logo brand__logo--xl"
+                width={48}
+                height={48}
+                className="brand__logo"
+                priority
               />
               <div className="brand__text">
-                <div className="brand__title">De Groene Appel van sjors en wes</div>
+                <div className="brand__title">De Groene Appel</div>
                 <div className="brand__subtitle">diëtistenpraktijk</div>
               </div>
-            </a>
+            </div>
 
-            {/* Rechterkolom: navigatie rechts uitgelijnd */}
             <nav className="nav">
-              <a href="/" className="nav__link">Agenda</a>
-              <a href="/clients/1" className="nav__link">Cliënten</a>
+              <Link href="/" className="nav__link">Agenda</Link>
+              <Link href="/clients/1" className="nav__link">Cliënten</Link>
             </nav>
           </div>
         </header>

@@ -80,6 +80,9 @@ a:hover{ text-decoration: underline; }
   border-bottom: 3px solid var(--brand-pink);
   display: inline-block; padding-bottom: 1px;
 }
+.brand__text{
+  display: none;
+}
 
 /* Nav rechts */
 .nav{ justify-self: end; display: flex; gap: 16px; }
@@ -181,4 +184,10 @@ label{ font-size: 13px; color: var(--muted); }
   background: var(--brand-green-3);
   color: #31440c; padding: 4px 10px; border-radius: 999px;
   font-size: 12px; font-weight: 600;
+}
+/* ===== Desktop (groter dan 1024px) ===== */
+@media screen and (min-width: 1024px) {
+  .brand__text{
+    display:block;
+  }
 }
