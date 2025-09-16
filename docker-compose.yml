@@ -13,6 +13,17 @@ services:
       NODE_ENV: "production"
       PORT: "3000"
     volumes:
-      - "./data/dev.db:/app/prisma/dev.db"
-      - "./data/uploads:/app/public/uploads"
+      - ./data/dev.db:/app/prisma/dev.db
+      - ./data/uploads:/app/public/uploads
+    env_file:
+      - ./.env
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./ollama:/root/.ollama
     restart: unless-stopped
