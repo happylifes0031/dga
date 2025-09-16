@@ -1,17 +1,47 @@
-﻿node_modules/
+﻿# Node / Next
+node_modules/
 .next/
+out/
 dist/
 coverage/
+.turbo/
+.cache/
+
+# Logs
+*.log
 npm-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 
-# env
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Env (nooit secrets committen)
 .env
-.env.local
+.env.*
+!.env.example
 
-# runtime data
+# Prisma: lokale DB-bestanden
+prisma/*.db
+prisma/*.sqlite
+prisma/*.db-journal
+prisma/*.sqlite-journal
+
+# Runtime data
 data/
 public/uploads/
+ollama/
 
-# Prisma lokale DB-bestanden (schema/migrations WEL committen)
-prisma/*.db
+# Docker (lokale overrides)
+docker-compose.override.yml
+
+# TypeScript artifacts
+*.tsbuildinfo
+
+# Misc packages/archives
+*.tgz
+*.tar.gz
