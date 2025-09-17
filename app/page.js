@@ -285,7 +285,8 @@ export default function AgendaPage() {
       <div className="page-header">
         <h1 className="page-title">Agenda</h1>
 
-        <div style={{ marginLeft: 'auto' }}>
+        <div className="selection-dropdown">
+          <label>Selecteer diëtist: </label>
           <select
             className="select"
             value={selectedDietistId || ''}
