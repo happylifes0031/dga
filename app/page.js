@@ -6,6 +6,8 @@ import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop';
 import { format, parse, startOfWeek, getDay } from 'date-fns';
 import nl from 'date-fns/locale/nl';
 
+import { SelectionDropDown } from './components/selection-dropdown';
+
 const DnDCalendar = withDragAndDrop(Calendar);
 
 /* ---------- react-big-calendar localizer (NL) ---------- */
@@ -285,20 +287,10 @@ export default function AgendaPage() {
       <div className="page-header">
         <h1 className="page-title">Agenda</h1>
 
-        <div className="selection-dropdown">
-          <label>Selecteer diëtist: </label>
-          <select
-            className="select"
-            value={selectedDietistId || ''}
-            onChange={(e) => setSelectedDietistId(Number(e.target.value))}
-          >
-            {dietisten.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.naam}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectionDropDown 
+          dietisten={dietisten} 
+          selectedDietistId={(e) => setSelectedDietistId(Number(e.target.value))} 
+        />
       </div>
 
       <div className="card">
