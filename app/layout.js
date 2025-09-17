@@ -1,7 +1,7 @@
 // app/layout.js
 import './globals.css';
-import { Logo } from './components/logo';
-import { Navigation } from './components/navigation';
+import { Header } from './components/header';
+
 
 export const metadata = {
   title: 'De Groene Appel – Agenda',
@@ -12,13 +12,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="nl">
       <body>
-        <header className="topbar">
-          <div className="container topbar__inner">
-            <Logo />
-            <Navigation />
-          </div>
-        </header>
-
+        <Header />
         <main className="container">{children}</main>
       </body>
     </html>
