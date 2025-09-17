@@ -1,6 +1,7 @@
 version: "3.9"
 
 services:
+  #Next.js frontend (3004 → 3000)
   app:
     build:
       context: .
@@ -17,6 +18,19 @@ services:
       - ./data/uploads:/app/public/uploads
     env_file:
       - ./.env
+    restart: unless-stopped
+
+
+  #Python FastAPI backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dietagenda-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/app/app
     restart: unless-stopped
 
   ollama:

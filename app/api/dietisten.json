@@ -1,0 +1,23 @@
+[
+  {
+    "dietistId": 1,
+    "titel": "Intake gesprek",
+    "start": "2025-09-17T10:00:00.000Z",
+    "einde": "2025-09-17T11:00:00.000Z",
+    "clientId": 101
+  },
+  {
+    "dietistId": 2,
+    "titel": "Vervolgconsult",
+    "start": "2025-09-18T14:30:00.000Z",
+    "einde": "2025-09-18T15:00:00.000Z",
+    "clientId": 102
+  },
+  {
+    "dietistId": 3,
+    "titel": "Voedingsadvies",
+    "start": "2025-09-19T09:00:00.000Z",
+    "einde": "2025-09-19T09:45:00.000Z",
+    "clientId": 103
+  }
+]
