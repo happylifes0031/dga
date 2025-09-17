@@ -132,6 +132,11 @@ a:hover{ text-decoration: underline; }
 }
 .nav__link{ color: var(--text); opacity:.85 }
 .nav__link:hover{ opacity: 1; }
+.nav__link--active { 
+  font-weight: bold; 
+  text-decoration: underline;  
+  color: #bfd81c; /* DGA-green-default */
+}
 
 /* ===================== Form & buttons ==================== */
 .select{

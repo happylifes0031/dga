@@ -1,9 +1,19 @@
 import Link from 'next/link';
 
-export const Navigation = () => (
+export const Navigation = ({ pages, activePageName, clickedPageName }) => (
   <nav className="nav">
-    <Link href="/" className="nav__link">Agenda</Link>
-    <Link href="/clients/1" className="nav__link">Cliënten</Link>
-    <Link href="/ai" className="nav__link">Advies vriend</Link>
+    {pages && pages.map(page => (
+      <Link
+        key={page.name}
+        href={page.href}
+        className={
+          "nav__link" +
+          (activePageName === page.name ? " nav__link--active" : "")
+        }
+        onClick={() => clickedPageName && clickedPageName(page.name)}
+      >
+        {page.name}
+      </Link>
+    ))}
   </nav>
 );
