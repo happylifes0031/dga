@@ -7,6 +7,7 @@ import { format, parse, startOfWeek, getDay } from 'date-fns';
 import nl from 'date-fns/locale/nl';
 
 import { SelectionDropDown } from './components/selection-dropdown';
+import { ClientList } from './components/clients-list';
 
 const DnDCalendar = withDragAndDrop(Calendar);
 
@@ -286,7 +287,6 @@ export default function AgendaPage() {
     <div>
       <div className="page-header">
         <h1 className="page-title">Agenda</h1>
-
         <SelectionDropDown 
           dietisten={dietisten} 
           selectedDietistId={(e) => setSelectedDietistId(Number(e.target.value))} 
@@ -322,18 +322,8 @@ export default function AgendaPage() {
         />
       </div>
 
-      <div style={{ marginTop: 10, color: 'var(--muted)' }}>
-        <strong>Cliënten:</strong>{' '}
-        {clients.length
-          ? clients.map((c, i) => (
-              <span key={c.id}>
-                #{c.id} {c.naam}
-                {i < clients.length - 1 ? ' · ' : ''}
-              </span>
-            ))
-          : 'Geen cliënten'}
-      </div>
-
+      <ClientList clients={clients} />
+      
       <NieuwAfspraakModal
         open={newOpen}
         onClose={closeNewModal}
