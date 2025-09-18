@@ -8,7 +8,7 @@ export const ClientList = ({ clients }) => {
       <strong>Cliënten:</strong>{' '}
       {clients.map((c, i) => (
         <span key={c.id}>
-          #{c.id} {c.naam}
+          #{c.id} {c.name}
           {i < clients.length - 1 ? ' · ' : ''}
         </span>
       ))}

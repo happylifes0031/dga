@@ -6,7 +6,7 @@ import { Navigation } from './navigation';
 
 const pages = [
   { name: 'Agenda', href: '/' },
-  { name: 'Cliënten', href: '/clients/1' },
+  { name: 'Cliënten', href: '/clients' },
   { name: 'Advies vriend', href: '/ai' },
 ];
 
