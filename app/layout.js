@@ -2,7 +2,6 @@
 import './globals.css';
 import { Header } from './components/header';
 
-
 export const metadata = {
   title: 'De Groene Appel – Agenda',
   description: 'Interne agenda voor diëtisten',
