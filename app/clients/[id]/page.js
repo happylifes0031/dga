@@ -2,17 +2,19 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, use } from 'react';
 
 export default function ClientPage({ params }) {
-  const id = Number(params.id);
+  const { id } = use(params);
   const [client, setClient] = useState(null);
   const [saving, setSaving] = useState(false);
   const [nieuwMeting, setNieuwMeting] = useState({ lengteCm: '', gewichtKg: '' });
 
   const refresh = useCallback(async () => {
-    const res = await fetch(`/api/clients/${id}`, { cache: 'no-store' });
-    if (res.ok) setClient(await res.json());
+    const res = await fetch(`http://localhost:8000/clients?id=${id}`, { cache: 'no-store' });
+    const data = await res.json();
+    console.log('client data', data);
+    if (res.ok) setClient(...data);
   }, [id]);
 
   useEffect(() => { refresh(); }, [refresh]);
@@ -24,17 +26,17 @@ export default function ClientPage({ params }) {
     if (!client) return;
     setSaving(true);
     try {
-      await fetch(`/api/clients/${id}`, {
+      await fetch(`http://localhost:8000//clients/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          naam: client.naam ?? '',
+          naam: client.name ?? '',
           email: client.email ?? null,
-          telefoon: client.telefoon ?? null,
-          adres: client.adres ?? null,
-          notities: client.notities ?? null,
-          geslacht: client.geslacht ?? 'ONBEKEND',
-          geboortedatum: client.geboortedatum || null,
+          telefoon: client.phone ?? null,
+          adres: client.address ?? null,
+          notities: client.notes ?? null,
+          geslacht: client.gender ?? 'ONBEKEND',
+          geboortedatum: client.dateOfBirth || null,
           dietistId: Number(client.dietistId) || null,
         }),
       });
@@ -77,7 +79,7 @@ export default function ClientPage({ params }) {
       {/* Header met teruglink */}
       <div className="page-header">
         <Link href="/clients" className="backlink">← Terug naar overzicht</Link>
-        <h1 className="page-title">#{client.id} {client.naam}</h1>
+        <h1 className="page-title">#{client.id} {client.name}</h1>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
           <button className="select" onClick={save} disabled={saving}>
             {saving ? 'Opslaan…' : 'Opslaan'}
@@ -92,7 +94,7 @@ export default function ClientPage({ params }) {
           <div style={{ display: 'grid', gap: 14 }}>
             <div style={{ textAlign: 'center' }}>
               <img
-                src={client.fotoUrl || '/images/avatar-placeholder.svg'}
+                src={client.photoUrl || '/images/avatar-placeholder.svg'}
                 alt=""
                 className="avatar avatar--xl"
               />
@@ -111,7 +113,7 @@ export default function ClientPage({ params }) {
 
             <div>
               <label>Naam</label>
-              <input className="select" value={client.naam || ''} onChange={(e) => update('naam', e.target.value)} />
+              <input className="select" value={client.name || ''} onChange={(e) => update('name', e.target.value)} />
             </div>
 
             <div>
@@ -121,7 +123,7 @@ export default function ClientPage({ params }) {
 
             <div>
               <label>Telefoon</label>
-              <input className="select" value={client.telefoon || ''} onChange={(e) => update('telefoon', e.target.value)} />
+              <input className="select" value={client.phone || ''} onChange={(e) => update('phone', e.target.value)} />
             </div>
 
             <div className="grid-2">
@@ -130,16 +132,16 @@ export default function ClientPage({ params }) {
                 <input
                   type="date"
                   className="select"
-                  value={client.geboortedatum ? client.geboortedatum.substring(0, 10) : ''}
-                  onChange={(e) => update('geboortedatum', e.target.value)}
+                  value={client.dateOfBirth ? client.dateOfBirth.substring(0, 10) : ''}
+                  onChange={(e) => update('dateOfBirth', e.target.value)}
                 />
               </div>
               <div>
                 <label>Geslacht</label>
                 <select
                   className="select"
-                  value={client.geslacht || 'ONBEKEND'}
-                  onChange={(e) => update('geslacht', e.target.value)}
+                  value={client.gender || 'ONBEKEND'}
+                  onChange={(e) => update('gender', e.target.value)}
                 >
                   <option value="MAN">MAN</option>
                   <option value="VROUW">VROUW</option>
@@ -161,12 +163,12 @@ export default function ClientPage({ params }) {
 
             <div>
               <label>Adres</label>
-              <input className="select" value={client.adres || ''} onChange={(e) => update('adres', e.target.value)} />
+              <input className="select" value={client.address || ''} onChange={(e) => update('address', e.target.value)} />
             </div>
 
             <div>
               <label>Notities</label>
-              <textarea className="select" rows={6} value={client.notities || ''} onChange={(e) => update('notities', e.target.value)} />
+              <textarea className="select" rows={6} value={client.notes || ''} onChange={(e) => update('notes', e.target.value)} />
             </div>
 
             <div style={{ textAlign: 'right' }}>
