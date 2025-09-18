@@ -295,11 +295,7 @@ body{
   gap: 24px;
   align-items: start;
 }
-@media (min-width: 1024px){
-  .client-detail{
-    grid-template-columns: 460px 1fr; /* desktop: 2 kolommen */
-  }
-}
+
 
 /* ====== Formulieren in 2 kolommen: label | input ====== */
 .form-grid{
@@ -417,3 +413,61 @@ button.secondary{
   padding:6px 10px;background:#fff;color:#111
 }
 .backlink:hover{background:#f3f4f6}
+
+
+.client-form > label {
+  padding: 5px 5px;
+}
+
+.client-form > input {
+  border-radius: 5px;
+  appearance: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 9px 12px;
+  outline: none;
+  transition: box-shadow .15s ease, border-color .15s ease, background .15s ease;
+  margin: 10px 0;
+}
+
+.client-form-wrapper{
+  display: flex;
+  flex-direction: column;
+}
+
+.client-form{
+  display: flex;
+  flex-direction: column;
+  align-items: left;
+}
+
+.client-form {
+  flex-grow: 1;
+}
+
+
+@media (min-width: 1024px){
+ 
+  .client-detail{
+    grid-template-columns: 460px 1fr; /* desktop: 2 kolommen */
+  }
+
+  .client-form{
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .client-form input{
+    margin: 0; 
+  }   
+
+  .client-form-wrapper{
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .client-form button {
+  }
+
+}
