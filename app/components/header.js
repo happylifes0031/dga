@@ -7,7 +7,7 @@ import { Navigation } from './navigation';
 const pages = [
   { name: 'Agenda', href: '/' },
   { name: 'Cliënten', href: '/clients' },
-  { name: 'Advies vriend', href: '/ai' },
+  { name: 'Voedings Advies', href: '/ai' },
 ];
 
 export const Header = () => {

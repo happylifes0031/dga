@@ -59,7 +59,6 @@ clients = [
     {"id": 8, "dietistId": 4, "name": "Tom", "email": "tom@gmail.com", "fotoUrl": "/images/tom.png", "dateOfCreation": "2022-05-30T13:45:00Z"}
 ]
 
-
 @app.get("/")
 async def root():
     return {"message": "Hello wes!"}
