@@ -1,142 +1,140 @@
+// app/clients/page.js
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 export default function ClientsPage() {
-  const router = useRouter();
-
-  const [dietisten, setDietisten] = useState([]);
-  const [selectedDietistId, setSelectedDietistId] = useState(null);
-  const [clients, setClients] = useState([]);
-  const [q, setQ] = useState('');
+  const [list, setList] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [creating, setCreating] = useState(false);
+  const [err, setErr] = useState('');
+  const [form, setForm] = useState({ naam: '', email: '' });
+  const [saving, setSaving] = useState(false);
 
-  async function loadDietisten() {
-    const res = await fetch('/api/dietisten', { cache: 'no-store' });
-    const list = await res.json();
-    setDietisten(list);
-    if (!selectedDietistId && list.length) setSelectedDietistId(list[0].id);
-  }
-
-  async function loadClients(dietistId) {
-    if (!dietistId) { setClients([]); return; }
+  async function load() {
     setLoading(true);
-    const res = await fetch(`/api/clients?dietistId=${dietistId}`, { cache: 'no-store' });
-    setClients(await res.json());
-    setLoading(false);
+    setErr('');
+    try {
+      const res = await fetch('/api/clients', { cache: 'no-store' });
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      setList(data);
+    } catch (e) {
+      setErr('Kon cliënten niet laden.');
+    } finally {
+      setLoading(false);
+    }
   }
 
-  useEffect(() => { loadDietisten(); }, []);
-  useEffect(() => { loadClients(selectedDietistId); }, [selectedDietistId]);
+  useEffect(() => { load(); }, []);
 
-  const filtered = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    if (!term) return clients;
-    return clients.filter(c =>
-      (c.naam || '').toLowerCase().includes(term) ||
-      (c.email || '').toLowerCase().includes(term) ||
-      String(c.id).includes(term)
-    );
-  }, [q, clients]);
-
-  async function createClient() {
-    if (!selectedDietistId) return;
-    setCreating(true);
-    const res = await fetch('/api/clients', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ naam: 'Nieuwe cliënt', dietistId: selectedDietistId }),
-    });
-    const created = await res.json();
-    setCreating(false);
-    router.push(`/clients/${created.id}`);
+  async function createClient(e) {
+    e.preventDefault();
+    if (!form.naam.trim()) return;
+    setSaving(true);
+    setErr('');
+    try {
+      const res = await fetch('/api/clients', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          naam: form.naam.trim(),
+          email: form.email?.trim() || null,
+          dietistId: 1, // voorlopig 1 diëtist
+        }),
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(msg || 'Fout bij opslaan');
+      }
+      setForm({ naam: '', email: '' });
+      await load();
+    } catch (e) {
+      setErr('Opslaan mislukt.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <div>
       <div className="page-header">
         <h1 className="page-title">Cliënten</h1>
-
-        <div style={{ display: 'flex', gap: 8, marginLeft: 'auto', alignItems: 'center' }}>
-          <input
-            className="select"
-            placeholder="Zoeken (naam / e-mail / #id)…"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            style={{ minWidth: 260 }}
-          />
-
-          <select
-            className="select"
-            value={selectedDietistId || ''}
-            onChange={(e) => setSelectedDietistId(Number(e.target.value))}
-            title="Diëtist"
-          >
-            {dietisten.map(d => (
-              <option key={d.id} value={d.id}>{d.naam}</option>
-            ))}
-          </select>
-
-          <button
-            className="select"
-            onClick={createClient}
-            disabled={!selectedDietistId || creating}
-            style={{ background: 'var(--brand-green)', color: '#fff' }}
-          >
-            {creating ? 'Aanmaken…' : 'Nieuwe cliënt'}
-          </button>
-        </div>
       </div>
 
-      <div className="card" style={{ padding: 0 }}>
-        {loading ? (
-          <div style={{ padding: 16, color: 'var(--muted)' }}>Laden…</div>
-        ) : filtered.length === 0 ? (
-          <div style={{ padding: 16, color: 'var(--muted)' }}>Geen cliënten gevonden.</div>
-        ) : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th style={{ width: 80 }}>#</th>
-                <th>Naam</th>
-                <th>E-mail</th>
-                <th style={{ width: 220 }}>Aangemaakt</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map(c => (
-                <tr key={c.id} className="table-row-link">
-                  <td>
-                    <Link href={`/clients/${c.id}`}>#{c.id}</Link>
-                  </td>
-                  <td>
-                    <Link href={`/clients/${c.id}`} className="row-link">
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-                        <img
-                          src={c.fotoUrl || '/images/avatar-placeholder.svg'}
-                          alt=""
-                          className="avatar"
-                          style={{ width: 28, height: 28 }}
-                        />
-                        {c.naam}
-                      </span>
-                    </Link>
-                  </td>
-                  <td>{c.email || <span style={{ color: 'var(--muted)' }}>—</span>}</td>
-                  <td>{new Date(c.aangemaaktOp).toLocaleString('nl-NL')}</td>
+      {/* Nieuwe cliënt */}
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h3 style={{ marginTop: 0 }}>Nieuwe cliënt</h3>
+        <form onSubmit={createClient} className="grid-2" style={{ alignItems: 'end', gap: 12 }}>
+          <div>
+            <label>Naam</label>
+            <input
+              className="select"
+              value={form.naam}
+              onChange={(e) => setForm({ ...form, naam: e.target.value })}
+              placeholder="Voor- en achternaam"
+              required
+            />
+          </div>
+          <div>
+            <label>E-mail (optioneel)</label>
+            <input
+              type="email"
+              className="select"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="naam@voorbeeld.nl"
+            />
+          </div>
+          <div style={{ gridColumn: '1 / -1', textAlign: 'right' }}>
+            <button className="select" type="submit" disabled={saving}>
+              {saving ? 'Toevoegen…' : 'Toevoegen'}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Lijst */}
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>Overzicht</h3>
+
+        {loading && <div style={{ padding: 12 }}>Laden…</div>}
+        {err && <div style={{ padding: 12, color: 'var(--danger, #b00020)' }}>{err}</div>}
+
+        {!loading && !err && (
+          <div style={{ overflowX: 'auto' }}>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th style={{ width: 80 }}>ID</th>
+                  <th>Naam</th>
+                  <th>E-mail</th>
+                  <th style={{ width: 130 }}>Acties</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {(!list || list.length === 0) && (
+                  <tr>
+                    <td colSpan={4} style={{ color: 'var(--muted)' }}>Nog geen cliënten.</td>
+                  </tr>
+                )}
+                {list?.map((c) => (
+                  <tr key={c.id}>
+                    <td>#{c.id}</td>
+                    <td>{c.naam}</td>
+                    <td>{c.email || '—'}</td>
+                    <td>
+                      <Link href={`/clients/${c.id}`} className="backlink">Openen →</Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
-      <div style={{ marginTop: 8, color: 'var(--muted)' }}>
-        Totaal: {filtered.length} {filtered.length === 1 ? 'cliënt' : 'cliënten'}
-      </div>
+      <div style={{ height: 24 }} />
     </div>
   );
 }

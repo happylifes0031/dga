@@ -6,6 +6,9 @@ import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop';
 import { format, parse, startOfWeek, getDay } from 'date-fns';
 import nl from 'date-fns/locale/nl';
 
+import { SelectionDropDown } from './components/selection-dropdown';
+import { ClientList } from './components/clients-list';
+
 const DnDCalendar = withDragAndDrop(Calendar);
 
 /* ---------- react-big-calendar localizer (NL) ---------- */
@@ -144,7 +147,7 @@ function OnlyTitleEvent({ event }) {
 /* ======================================================= */
 export default function AgendaPage() {
   const [dietisten, setDietisten] = useState([]);
-  const [selectedDietistId, setSelectedDietistId] = useState(null);
+  const [selectedDietistId, setSelectedDietistId] = useState(1);
 
   const [clients, setClients] = useState([]);
   const [events, setEvents] = useState([]);
@@ -158,22 +161,26 @@ export default function AgendaPage() {
 
   /* ---------- laden van data ---------- */
   async function loadDietisten() {
-    const res = await fetch('/api/dietisten');
+    const res = await fetch('http://localhost:8000/dietist');
     const data = await res.json();
+    console.log('diest data', data);
     setDietisten(data);
     if (!selectedDietistId && data.length) setSelectedDietistId(data[0].id);
   }
 
   async function loadClients(dietistId) {
     if (!dietistId) return setClients([]);
-    const res = await fetch(`/api/clients?dietistId=${dietistId}`);
-    setClients(await res.json());
+    const res = await fetch(`http://localhost:8000/clients?dietistId=${dietistId}`);
+    const data = await res.json();
+    console.log('selected by diest', data);
+    setClients(data);
   }
 
   async function loadEvents(dietistId) {
     if (!dietistId) return setEvents([]);
-    const res = await fetch(`/api/afspraken?dietistId=${dietistId}`);
+    const res = await fetch(`http://localhost:8000/appointments?dietistId=${dietistId}`);
     const list = await res.json();
+    console.log('list of appointments', list);
     setEvents(
       list.map((e) => ({
         id: e.id,
@@ -284,21 +291,14 @@ export default function AgendaPage() {
     <div>
       <div className="page-header">
         <h1 className="page-title">Agenda</h1>
-
-        <div style={{ marginLeft: 'auto' }}>
-          <select
-            className="select"
-            value={selectedDietistId || ''}
-            onChange={(e) => setSelectedDietistId(Number(e.target.value))}
-          >
-            {dietisten.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.naam}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectionDropDown 
+          dietisten={dietisten} 
+          selectedDietistId={selectedDietistId}
+          selectedDietist={(e) =>  setSelectedDietistId(Number(e.target.value)) } 
+        />
       </div>
+
+      <ClientList clients={clients} />
 
       <div className="card">
         <DnDCalendar
@@ -329,18 +329,7 @@ export default function AgendaPage() {
         />
       </div>
 
-      <div style={{ marginTop: 10, color: 'var(--muted)' }}>
-        <strong>Cliënten:</strong>{' '}
-        {clients.length
-          ? clients.map((c, i) => (
-              <span key={c.id}>
-                #{c.id} {c.naam}
-                {i < clients.length - 1 ? ' · ' : ''}
-              </span>
-            ))
-          : 'Geen cliënten'}
-      </div>
-
+      
       <NieuwAfspraakModal
         open={newOpen}
         onClose={closeNewModal}

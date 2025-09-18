@@ -1,60 +1,45 @@
-// app/api/clients/route.js
-import prisma from '../../../lib/db.js';
+﻿import prisma from '@/lib/db';
+import { NextResponse } from 'next/server';
 
-// GET /api/clients?dietistId=1  -> lijst cliënten (optioneel filter)
-export async function GET(req) {
-  const { searchParams } = new URL(req.url);
-  const dietistIdParam = searchParams.get('dietistId');
-
-  let where = {};
-  if (dietistIdParam) {
-    const dietistId = Number(dietistIdParam);
-    if (!Number.isNaN(dietistId)) where.dietistId = dietistId;
+// GET /api/clients → lijst van cliënten (laatste eerst)
+export async function GET() {
+  try {
+    const list = await prisma.client.findMany({
+      orderBy: { id: 'desc' },
+      select: { id: true, naam: true, email: true, dietistId: true },
+    });
+    return NextResponse.json(list);
+  } catch (e) {
+    console.error(e);
+    return NextResponse.json({ error: 'Serverfout' }, { status: 500 });
   }
-
-  const clients = await prisma.client.findMany({
-    where,
-    orderBy: { id: 'asc' },
-    select: {
-      id: true,
-      naam: true,
-      email: true,
-      dietistId: true,
-      publicId: true,
-      aangemaaktOp: true,
-    },
-  });
-
-  return Response.json(clients);
 }
 
-// POST /api/clients  -> nieuwe cliënt
-// body: { naam, email?, dietistId }
-export async function POST(req) {
-  const body = await req.json();
-  const naam = (body?.naam || '').trim();
-  const dietistId = Number(body?.dietistId);
+// POST /api/clients → nieuwe cliënt
+export async function POST(request) {
+  try {
+    const body = await request.json().catch(() => ({}));
+    const { naam, email, dietistId } = body ?? {};
 
-  if (!naam || Number.isNaN(dietistId)) {
-    return new Response('naam en/of dietistId ontbreekt of ongeldig', { status: 400 });
+    if (!naam || !naam.trim()) {
+      return NextResponse.json({ error: 'Naam is verplicht' }, { status: 400 });
+    }
+
+    const created = await prisma.client.create({
+      data: {
+        naam: naam.trim(),
+        email: email?.trim() || null,
+        dietistId: Number.isFinite(Number(dietistId)) ? Number(dietistId) : null,
+      },
+      select: { id: true, naam: true, email: true, dietistId: true },
+    });
+
+    return NextResponse.json({ ok: true, client: created });
+  } catch (e) {
+    console.error(e);
+    if (String(e?.message || '').includes('Unique')) {
+      return NextResponse.json({ error: 'Email is al in gebruik' }, { status: 409 });
+    }
+    return NextResponse.json({ error: 'Serverfout' }, { status: 500 });
   }
-
-  const client = await prisma.client.create({
-    data: {
-      naam,
-      email: body?.email ?? null,
-      dietistId,
-      publicId: crypto.randomUUID(),
-    },
-    select: {
-      id: true,
-      naam: true,
-      email: true,
-      dietistId: true,
-      publicId: true,
-      aangemaaktOp: true,
-    },
-  });
-
-  return Response.json(client, { status: 201 });
 }

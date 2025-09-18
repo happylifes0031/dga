@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+# Ensure the main.py file exists in the build context and is copied correctly
+COPY dev/main.py .
+
+RUN pip install fastapi uvicorn
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+

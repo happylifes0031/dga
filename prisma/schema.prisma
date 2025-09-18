@@ -1,139 +1,80 @@
-generator client { 
+generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL") // staat in .env (file:./dev.db)
+  url      = env("DATABASE_URL")  // bv: file:./dev.db
 }
 
-/* ===================== Modellen ===================== */
-
-model Dietist {
-  id            Int            @id @default(autoincrement())
-  naam          String
-  email         String         @unique
-  clients       Client[]
-  afspraken     Afspraak[]
-  berichten     Bericht[]
-  aangemaaktOp  DateTime       @default(now())
-}
-
-model Client {
-  id                 Int                 @id @default(autoincrement())
-  naam               String
-  email              String?             @unique
-  dietist            Dietist             @relation(fields: [dietistId], references: [id])
-  dietistId          Int
-  publicId           String              @unique
-  afspraken          Afspraak[]
-  intakeformulieren  Intakeformulier[]
-  plan               Behandelplan?
-  berichten          Bericht[]
-  boodschappenlijst  BoodschappenItem[]
-  dagboek            DagboekItem[]
-  facturen           Factuur[]
-  aangemaaktOp       DateTime            @default(now())
-
-  /* ===== Nieuwe velden (upgrade) ===== */
-  fotoUrl            String?
-  geboortedatum      DateTime?
-  geslacht           ClientGeslacht?     @default(ONBEKEND)
-  telefoon           String?
-  adres              String?
-  notities           String?
-
-  /* Metingen-relatie (lengte/gewicht/BMI) */
-  metingen           Meting[]
-}
-
-model Afspraak {
-  id                 Int       @id @default(autoincrement())
-  titel              String
-  start              DateTime
-  einde              DateTime
-  locatie            String?
-  notities           String?
-  herinneringMinuten Int?
-  client             Client    @relation(fields: [clientId], references: [id])
-  clientId           Int
-  dietist            Dietist   @relation(fields: [dietistId], references: [id])
-  dietistId          Int
-  aangemaaktOp       DateTime  @default(now())
-}
-
-model Intakeformulier {
-  id           Int      @id @default(autoincrement())
-  client       Client   @relation(fields: [clientId], references: [id])
-  clientId     Int
-  antwoorden   Json
-  aangemaaktOp DateTime @default(now())
-}
-
-model Behandelplan {
-  id           Int      @id @default(autoincrement())
-  client       Client   @relation(fields: [clientId], references: [id])
-  clientId     Int      @unique
-  inhoud       String
-  bijgewerktOp DateTime @updatedAt
-}
-
-model Bericht {
-  id           Int       @id @default(autoincrement())
-  client       Client    @relation(fields: [clientId], references: [id])
-  clientId     Int
-  dietist      Dietist   @relation(fields: [dietistId], references: [id])
-  dietistId    Int
-  afzender     Afzender
-  tekst        String
-  aangemaaktOp DateTime  @default(now())
-}
-
-enum Afzender {
-  DIETIST
-  CLIENT
-}
-
-model BoodschappenItem {
-  id        Int     @id @default(autoincrement())
-  client    Client  @relation(fields: [clientId], references: [id])
-  clientId  Int
-  tekst     String
-  klaar     Boolean @default(false)
-}
-
-model DagboekItem {
-  id        Int      @id @default(autoincrement())
-  client    Client   @relation(fields: [clientId], references: [id])
-  clientId  Int
-  datum     DateTime
-  items     Json     // bijv. [{ eten, hoeveelheid, kcal?, koolhydraten?, zout? }]
-}
-
-model Factuur {
-  id       Int      @id @default(autoincrement())
-  client   Client   @relation(fields: [clientId], references: [id])
-  clientId Int
-  datum    DateTime @default(now())
-  bedrag   Float
-  betaald  Boolean  @default(false)
-}
-
-/* ===================== Nieuw: metingen & geslacht ===================== */
-
-enum ClientGeslacht {
+enum Geslacht {
   MAN
   VROUW
   OVERIG
   ONBEKEND
 }
 
+model Client {
+  id             Int       @id @default(autoincrement())
+  naam           String
+  email          String?   @unique
+  telefoon       String?
+  adres          String?
+  notities       String?
+  fotoUrl        String?
+  geslacht       Geslacht  @default(ONBEKEND)
+  geboortedatum  DateTime?
+  // 0/1/2/3/4 of null ? koppel aan Dietist
+  dietistId      Int?
+  dietist        Dietist?  @relation(fields: [dietistId], references: [id])
+  // login veld voor cliënten (optioneel, uniek als gevuld)
+  accessCode     String?   @unique
+
+  metingen       Meting[]
+  afspraken      Afspraak[]
+
+  @@index([dietistId])
+}
+
 model Meting {
-  id        Int      @id @default(autoincrement())
-  clientId  Int
-  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  datum     DateTime @default(now())
+  id        Int       @id @default(autoincrement())
+  datum     DateTime  @default(now())
   lengteCm  Int?
   gewichtKg Float?
   bmi       Float?
+
+  clientId  Int
+  client    Client   @relation(fields: [clientId], references: [id])
+
+  @@index([clientId, datum])
+}
+
+model Afspraak {
+  id        Int       @id @default(autoincrement())
+  titel     String
+  start     DateTime
+  einde     DateTime
+
+  clientId  Int?
+  client    Client?   @relation(fields: [clientId], references: [id])
+
+  dietistId Int?
+  dietist   Dietist?  @relation(fields: [dietistId], references: [id])
+
+  kleur     String?   // optioneel: kleur per diëtist/afspraak
+
+  @@index([start])
+  @@index([dietistId])
+  @@index([clientId])
+}
+
+model Dietist {
+  id        Int        @id @default(autoincrement())
+  naam      String
+  // bv. AL / BK / CS / DT
+  afkorting String?    @unique
+  kleur     String?    // bv. #66bb6a
+
+  afspraken Afspraak[]
+  clients   Client[]
 }
