@@ -26,17 +26,17 @@ export default function ClientPage({ params }) {
     if (!client) return;
     setSaving(true);
     try {
-      await fetch(`http://localhost:8000//clients/${id}`, {
+      await fetch(`http://localhost:8000/clients/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          naam: client.name ?? '',
+          name: client.name ?? '',
           email: client.email ?? null,
-          telefoon: client.phone ?? null,
-          adres: client.address ?? null,
-          notities: client.notes ?? null,
-          geslacht: client.gender ?? 'ONBEKEND',
-          geboortedatum: client.dateOfBirth || null,
+          phone: client.phone ?? null,
+          address: client.address ?? null,
+          notes: client.notes ?? null,
+          gender: client.gender ?? 'ONBEKEND',
+          dateOfBirth: client.dateOfBirth || null,
           dietistId: Number(client.dietistId) || null,
         }),
       });
@@ -81,7 +81,7 @@ export default function ClientPage({ params }) {
         <Link href="/clients" className="backlink">← Terug naar overzicht</Link>
         <h1 className="page-title">#{client.id} {client.name}</h1>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
-          <button className="select" onClick={save} disabled={saving}>
+          <button className="" onClick={save} disabled={saving}>
             {saving ? 'Opslaan…' : 'Opslaan'}
           </button>
         </div>

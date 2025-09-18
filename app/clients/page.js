@@ -28,6 +28,7 @@ export default function ClientsPage() {
 
   useEffect(() => { load(); }, []);
 
+
   async function createClient(e) {
     e.preventDefault();
     if (!form.naam.trim()) return;
@@ -56,6 +57,7 @@ export default function ClientsPage() {
     }
   }
 
+  
   return (
     <div>
       <div className="page-header">
