@@ -1,7 +1,10 @@
 # main.py
+import os
 from fastapi import FastAPI, Query
 from typing import Optional
 from fastapi.middleware.cors import CORSMiddleware
+import sqlite3
+
 
 app = FastAPI()
 
@@ -12,6 +15,24 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+print(os.path.exists("prisma/dev.db"))
+
+conn = sqlite3.connect("prisma/dev.db")
+
+cursor = conn.cursor()
+
+# Voorbeeld: maak een query
+cursor.execute("SELECT name FROM sqlite_master WHERE type='table';")
+
+# Alle tabellen printen
+tables = cursor.fetchall()
+print(tables)
+
+conn.close()
+
+
 
 appointments = [
     {
