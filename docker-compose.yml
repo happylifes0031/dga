@@ -14,7 +14,7 @@ services:
       NODE_ENV: "production"
       PORT: "3000"
     volumes:
-      - ./data/dev.db:/app/prisma/dev.db
+      - .:/app
       - ./data/uploads:/app/public/uploads
     env_file:
       - ./.env
@@ -31,6 +31,7 @@ services:
       - "8000:8000"
     volumes:
       - ./backend/app:/app/app
+      - ./data/dev.db:/app/prisma/dev.db  # <--- Voeg deze regel toe!
     restart: unless-stopped
 
   ollama:

@@ -13,7 +13,6 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npx prisma generate
 RUN npm run build
 
 # ---------- Runtime ----------
@@ -26,7 +25,6 @@ ENV NODE_ENV=production \
 
 COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/public ./public
 COPY --from=build /app/.next ./.next
 
@@ -35,7 +33,7 @@ RUN mkdir -p /app/public/uploads/clients
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-VOLUME ["/app/prisma", "/app/public/uploads"]
+VOLUME ["/app/public/uploads"]
 
 EXPOSE 3000
 

@@ -16,6 +16,18 @@
   --shadow: 0 10px 30px rgba(26,31,41,.08);
 }
 
+:root{
+  --ga-accent:#2fa36b;
+  --ga-accent-bg:#ecf7f1;
+  --ga-accent-border:#d6efe3;
+  --ga-text:#111;
+  --ga-muted:#6b7280;
+  --ga-border:#e6e6eb;
+  --ga-panel:#fff;
+  --ga-bg-grad:linear-gradient(180deg,#fafafa 0%,#f7f9fb 40%,#f6f8fb 100%);
+}
+
+
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body{

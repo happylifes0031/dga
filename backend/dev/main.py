@@ -17,22 +17,19 @@ app.add_middleware(
 )
 
 
-print(os.path.exists("prisma/dev.db"))
+#print(os.path.exists("prisma/dev.db"))
 
-conn = sqlite3.connect("prisma/dev.db")
+#conn = sqlite3.connect("prisma/dev.db")
 
-cursor = conn.cursor()
+#cursor = conn.cursor()
 
 # Voorbeeld: maak een query
-cursor.execute("SELECT name FROM sqlite_master WHERE type='table';")
+#cursor.execute("SELECT name FROM sqlite_master WHERE type='table';")
 
 # Alle tabellen printen
-tables = cursor.fetchall()
-print(tables)
-
-conn.close()
-
-
+#tables = cursor.fetchall()
+#print(tables)
+#conn.close()
 
 appointments = [
     {
@@ -69,32 +66,34 @@ appointments = [
     }
 ]
 
-clients = [
-    {"id": 1, "dietistId": 1, "name": "Sjors", "email": "sjors-dga@gmail.com", "fotoUrl": "/images/sjors.jpg", "dateOfCreation": "2025-09-17T14:30:00Z"},
-    {"id": 2, "dietistId": 2, "name": "Maarten", "email": "maarten@gmail.com", "fotoUrl": "/images/maarten.jpg", "dateOfCreation": "2025-07-11T12:00:00Z"},
-    {"id": 3, "dietistId": 3, "name": "Lisa", "email": "lisa@gmail.com", "fotoUrl": "/images/lisa.png", "dateOfCreation": "2024-04-10T09:15:00Z"},
-    {"id": 4, "dietistId": 4, "name": "Daan", "email": "daan@gmail.com", "fotoUrl": "/images/daan.png", "dateOfCreation": "2023-12-05T16:45:00Z"},
-    {"id": 5, "dietistId": 1, "name": "Eva", "email": "eva@gmail.com", "fotoUrl": "/images/eva.png", "dateOfCreation": "2022-11-22T11:30:00Z"},
-    {"id": 6, "dietistId": 2, "name": "Sam", "email": "sam@gmail.com", "fotoUrl": "/images/sam.png", "dateOfCreation": "2021-08-19T14:00:00Z"},
-    {"id": 7, "dietistId": 3, "name": "Julia", "email": "julia@gmail.com", "fotoUrl": "/images/julia.png", "dateOfCreation": "2020-02-15T10:20:00Z"},
-    {"id": 8, "dietistId": 4, "name": "Tom", "email": "tom@gmail.com", "fotoUrl": "/images/tom.png", "dateOfCreation": "2022-05-30T13:45:00Z"}
-]
+
+def get_db_connection():
+    conn = sqlite3.connect("prisma/dev.db")
+    conn.row_factory = sqlite3.Row  # zodat je dict-achtige resultaten krijgt
+    return conn
+
 
 @app.get("/")
 async def root():
-    return {"message": "Hello wes!"}
+    return {"message": "Python Back-end is running."}
 
 @app.get("/clients")
 async def get_clients(
     dietistId: Optional[int] = Query(None),
     id: Optional[int] = Query(None)
 ):
-    result = clients
-    if dietistId is not None:
-        result = [c for c in result if c["dietistId"] == dietistId]
-    if id is not None:
-        result = [c for c in result if c["id"] == id]
-    return result
+    with get_db_connection() as conn:
+        cur = conn.cursor()
+        if id is None:
+            cur.execute("SELECT * FROM Client;")
+        elif dietistId is not None:
+            cur.execute("SELECT * FROM Client WHERE dietistId = ?", (dietistId,))
+        else:
+            cur.execute("SELECT * FROM Client WHERE id = ?", (id,))
+        rows = cur.fetchall()
+
+    return [dict(row) for row in rows]
+
 
 @app.get("/dietist")
 def get_dietist():
@@ -105,6 +104,8 @@ def get_dietist():
         {"id": 4, "name": "marcella", "email":"marcella@gmail.com", "fotoUrl":"/images/marcella.avif", "dateOfCreation": "2021-01-01T12:00:00Z"}
     ]
     return dietist
+
+
 
 @app.get("/appointments")
 async def get_appointments(dietistId: Optional[int] = Query(None)):
