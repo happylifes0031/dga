@@ -15,7 +15,7 @@ export default function ClientsPage() {
     setLoading(true);
     setErr('');
     try {
-      const res = await fetch('/api/clients', { cache: 'no-store' });
+      const res = await fetch('http://localhost:8000/clients', { cache: 'no-store' });
       if (!res.ok) throw new Error(await res.text());
       const data = await res.json();
       setList(data);
@@ -28,13 +28,14 @@ export default function ClientsPage() {
 
   useEffect(() => { load(); }, []);
 
+
   async function createClient(e) {
     e.preventDefault();
     if (!form.naam.trim()) return;
     setSaving(true);
     setErr('');
     try {
-      const res = await fetch('/api/clients', {
+      const res = await fetch('http://localhost:8000/clients', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -56,6 +57,7 @@ export default function ClientsPage() {
     }
   }
 
+  
   return (
     <div>
       <div className="page-header">
@@ -66,30 +68,30 @@ export default function ClientsPage() {
       <div className="card" style={{ marginBottom: 16 }}>
         <h3 style={{ marginTop: 0 }}>Nieuwe cliënt</h3>
         <form onSubmit={createClient} className="grid-2" style={{ alignItems: 'end', gap: 12 }}>
-          <div>
-            <label>Naam</label>
-            <input
-              className="select"
-              value={form.naam}
-              onChange={(e) => setForm({ ...form, naam: e.target.value })}
-              placeholder="Voor- en achternaam"
-              required
-            />
-          </div>
-          <div>
-            <label>E-mail (optioneel)</label>
-            <input
-              type="email"
-              className="select"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="naam@voorbeeld.nl"
-            />
-          </div>
-          <div style={{ gridColumn: '1 / -1', textAlign: 'right' }}>
-            <button className="select" type="submit" disabled={saving}>
-              {saving ? 'Toevoegen…' : 'Toevoegen'}
-            </button>
+          <div className="client-form-wrapper">
+            <div className="client-form">
+              <label>Naam</label>
+              <input
+                className=""
+                value={form.naam}
+                onChange={(e) => setForm({ ...form, naam: e.target.value })}
+                placeholder="Voor- en achternaam"
+                required
+              />
+              <label>E-mail (optioneel)</label>
+              <input
+                type="email"
+                className=""
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="naam@voorbeeld.nl"
+              />
+            </div>
+            <div style={{ gridColumn: '1 / -1', textAlign: 'right' }}>
+              <button className="" type="submit" disabled={saving}>
+                {saving ? 'Toevoegen…' : 'Toevoegen'}
+              </button>
+            </div>
           </div>
         </form>
       </div>
@@ -121,7 +123,7 @@ export default function ClientsPage() {
                 {list?.map((c) => (
                   <tr key={c.id}>
                     <td>#{c.id}</td>
-                    <td>{c.naam}</td>
+                    <td>{c.name}</td>
                     <td>{c.email || '—'}</td>
                     <td>
                       <Link href={`/clients/${c.id}`} className="backlink">Openen →</Link>
