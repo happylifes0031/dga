@@ -5,8 +5,8 @@ import { Logo } from './logo';
 import { Navigation } from './navigation';
 
 const pages = [
-  { name: 'Agenda', href: '/' },
   { name: 'Cliënten', href: '/clients' },
+  { name: 'Voedings Schema', href: '/ai' },
   { name: 'Voedings Advies', href: '/ai' },
 ];
 
@@ -19,7 +19,7 @@ export const Header = () => {
 
   return (
     <header className="topbar">
-      <div className="container topbar__inner">
+      <div className="topbar__inner">
         <Logo />
         <Navigation
           pages={pages}

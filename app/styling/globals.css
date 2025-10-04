@@ -98,6 +98,7 @@ a:hover{ text-decoration: underline; }
   background: #fff;
   border-bottom: 1px solid var(--line);
   padding: 0.5rem;
+  width:100%;
 }
 
 /* Grid: [spacer] [brand center] [nav right] */
@@ -121,14 +122,23 @@ a:hover{ text-decoration: underline; }
 
 
 /* Merk/Logo gecentreerd */
-.brand{ display: flex; align-items: center; gap: 12px; }
+.brand { 
+  display: flex; 
+}
+
+.brand a { 
+  display: flex; 
+  flex-direction: row; 
+  align-items: center;
+}
+
 .brand--center{ justify-self: center; }
 .brand__logo{ width: 40px; height: 40px; object-fit: contain; }
 .brand__logo--xl{ width: 64px; height: 64px; } /* groter logo */
 .brand__title{ font-weight: 700; }
 .brand__subtitle{
-  color: var(--muted); font-size: 12px; line-height: 1;
-  border-bottom: 3px solid var(--brand-pink);
+  color: var(--muted); font-size: 12px;
+  border-bottom: 1px solid var(--brand-pink);
   display: inline-block; padding-bottom: 1px;
 }
 .brand__text{
@@ -457,6 +467,79 @@ button.secondary{
   flex-grow: 1;
 }
 
+
+
+/* globals.css */
+.login-form {
+  max-width: 550px;
+  margin: 100px auto; /* centreert verticaal en horizontaal */
+  padding: 2rem;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.login-form h2 {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.login-form label {
+  width: 100%;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  font-weight: 500;
+}
+
+.login-form input {
+  padding: 0.5rem;
+  margin-top: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 0.8rem;
+  min-width: 300px;
+}
+
+.login-form button {
+  width: 100%;
+  padding: 0.7rem;
+  background: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: background 0.2s;
+}
+
+.login-form button:hover {
+  background: #388e3c;
+}
+
+
+.login-page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center; /* Horizontaal centreren */
+  align-items: center;     /* Verticaal centreren */
+  background: #f5f5f5;     /* Optioneel: een lichte achtergrondkleur */
+}
+
+.page-wrapper {
+  min-height: 100vh;
+  width:80%;
+  display: flex;
+  justify-content: center; /* Horizontaal centreren */
+  align-items: start;     /* Verticaal centreren */
+  background: #f5f5f5;     /* Optioneel: een lichte achtergrondkleur */
+  margin: 0 auto;
+}
 
 @media (min-width: 1024px){
  

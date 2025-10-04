@@ -77,6 +77,7 @@ def get_db_connection():
 async def root():
     return {"message": "Python Back-end is running."}
 
+
 @app.get("/clients")
 async def get_clients(
     dietistId: Optional[int] = Query(None),
@@ -96,16 +97,30 @@ async def get_clients(
 
 
 @app.get("/dietist")
-def get_dietist():
-    dietist = [
-        {"id": 1, "name": "annemarie", "email":"annemarie@gmail.com", "fotoUrl":"/images/annemarie.avif", "dateOfCreation": "2020-09-17T14:30:00Z"},
-        {"id": 2, "name": "chantal", "email":"chantal@gmail.com", "fotoUrl":"/images/chantal.avif", "dateOfCreation": "2023-06-11T12:00:00Z"},
-        {"id": 3, "name": "ilse", "email":"ilse@gmail.com", "fotoUrl":"/images/ilse.avif", "dateOfCreation": "2019-12-31T14:30:00Z"},
-        {"id": 4, "name": "marcella", "email":"marcella@gmail.com", "fotoUrl":"/images/marcella.avif", "dateOfCreation": "2021-01-01T12:00:00Z"}
-    ]
-    return dietist
+async def get_dietist(
+    id: Optional[int] = Query(None)
+):
+    with get_db_connection() as connection:
+        cursor = connection.cursor()
+        if id is not None:
+            cursor.execute("SELECT * FROM Dietist WHERE id = ?", (id,))
+        else:
+            cursor.execute("SELECT * FROM Dietist;")
+
+        rows = cursor.fetchall()
+
+    return [dict(row) for row in rows]
 
 
+@app.get("/dietist")
+async def get_dietist_by_id(
+    id: Optional[int] = Query(None)
+):
+    with get_db_connection() as connection:
+        cursor = connection.cursor()
+        cursor.execute("SELECT * FROM Dietist WHERE id = ?", (id,))
+        row = cursor.fetchone()
+    return dict(row) if row else None
 
 @app.get("/appointments")
 async def get_appointments(dietistId: Optional[int] = Query(None)):
