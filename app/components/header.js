@@ -1,10 +1,10 @@
 'use client';
 
 import { useRouter } from "next/navigation";
-
 import { useState } from 'react';
 import { Logo } from './logo';
 import { Navigation } from './navigation';
+import InstallPWAButton from './install-pwa-button';
 import { Profile } from './profile';
 
 const pages = [
@@ -42,7 +42,9 @@ export const Header = () => {
           activePageName={activePageName}
           clickedPageName={clickedPageName}
         />
+        <InstallPWAButton />
       </div>
     </header>
   );
 };
+
