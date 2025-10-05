@@ -1,5 +1,7 @@
 'use client';
 
+import { useRouter } from "next/navigation";
+
 import { useState } from 'react';
 import { Logo } from './logo';
 import { Navigation } from './navigation';
@@ -12,18 +14,28 @@ const pages = [
 ];
 
 export const Header = () => {
+  const router = useRouter();
   const [activePageName, setActivePageName] = useState('Agenda');
 
   const clickedPageName = (pageName) => {
     setActivePageName(pageName);
   };
 
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // TODO: Afhandelen van login (API-call, redirect, etc)
+    //alert(`Ingelogd met: ${email}`);
+    router.push("/"); // stuurt naar de hoofdpagina
+  };
+
+
   return (
     <header className="topbar">
       <div className="topbar__inner">
         <div className='toolbar'>
           <Logo />
-          <Profile name="chantal" image="chantal.avif" onLogout={ () => { console.log("log uit")} } />
+          <Profile name="chantal" image="chantal.avif" onLogout={handleSubmit} />
         </div>
         <Navigation
           pages={pages}

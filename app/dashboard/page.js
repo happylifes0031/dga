@@ -68,6 +68,7 @@ export default function AgendaPage() {
         <div className='page-wrapper'>
             <Header />
         </div>
+        <div></div>
       </body>
     </html>
   );

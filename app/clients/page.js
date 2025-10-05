@@ -3,6 +3,8 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { Header } from '../components/header';
+import '../styling/globals.css';
 
 export default function ClientsPage() {
   const [list, setList] = useState(null);
@@ -59,84 +61,89 @@ export default function ClientsPage() {
 
   
   return (
-    <div>
-      <div className="page-header">
-        <h1 className="page-title">Cliënten</h1>
-      </div>
+    <html>
+      <body>
+          <div className='page-wrapper'>
+            <Header />
+              <div className='container'>
 
-      {/* Nieuwe cliënt */}
-      <div className="card" style={{ marginBottom: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Nieuwe cliënt</h3>
-        <form onSubmit={createClient} className="grid-2" style={{ alignItems: 'end', gap: 12 }}>
-          <div className="client-form-wrapper">
-            <div className="client-form">
-              <label>Naam</label>
-              <input
-                className=""
-                value={form.naam}
-                onChange={(e) => setForm({ ...form, naam: e.target.value })}
-                placeholder="Voor- en achternaam"
-                required
-              />
-              <label>E-mail (optioneel)</label>
-              <input
-                type="email"
-                className=""
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="naam@voorbeeld.nl"
-              />
+
+                {/* Lijst */}
+                <div className="card">
+                  <h3 style={{ marginTop: 0 }}>Overzicht</h3>
+
+                  {loading && <div style={{ padding: 12 }}>Laden…</div>}
+                  {err && <div style={{ padding: 12, color: 'var(--danger, #b00020)' }}>{err}</div>}
+
+                  {!loading && !err && (
+                    <div style={{ overflowX: 'auto' }}>
+                      <table className="table">
+                        <thead>
+                          <tr>
+                            <th style={{ width: 80 }}>ID</th>
+                            <th>Naam</th>
+                            <th>E-mail</th>
+                            <th style={{ width: 130 }}>Acties</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(!list || list.length === 0) && (
+                            <tr>
+                              <td colSpan={4} style={{ color: 'var(--muted)' }}>Nog geen cliënten.</td>
+                            </tr>
+                          )}
+                          {list?.map((c) => (
+                            <tr key={c.id}>
+                              <td>#{c.id}</td>
+                              <td>{c.name}</td>
+                              <td>{c.email || '—'}</td>
+                              <td>
+                                <Link href={`/clients/${c.id}`} className="backlink">Openen →</Link>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ height: 24 }} />
+
+                {/* Nieuwe cliënt */}
+                <div className="card" style={{ marginBottom: 16 }}>
+                  <h3 style={{ marginTop: 0 }}>Nieuwe cliënt</h3>
+                  <form onSubmit={createClient} className="grid-2" style={{ alignItems: 'end', gap: 12 }}>
+                    <div className="client-form-wrapper">
+                      <div className="client-form">
+                        <label>Naam</label>
+                        <input
+                          className=""
+                          value={form.naam}
+                          onChange={(e) => setForm({ ...form, naam: e.target.value })}
+                          placeholder="Voor- en achternaam"
+                          required
+                        />
+                        <label>E-mail (optioneel)</label>
+                        <input
+                          type="email"
+                          className=""
+                          value={form.email}
+                          onChange={(e) => setForm({ ...form, email: e.target.value })}
+                          placeholder="naam@voorbeeld.nl"
+                        />
+                      </div>
+                      <div style={{ gridColumn: '1 / -1', textAlign: 'right' }}>
+                        <button className="" type="submit" disabled={saving}>
+                          {saving ? 'Toevoegen…' : 'Toevoegen'}
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
             </div>
-            <div style={{ gridColumn: '1 / -1', textAlign: 'right' }}>
-              <button className="" type="submit" disabled={saving}>
-                {saving ? 'Toevoegen…' : 'Toevoegen'}
-              </button>
-            </div>
-          </div>
-        </form>
-      </div>
-
-      {/* Lijst */}
-      <div className="card">
-        <h3 style={{ marginTop: 0 }}>Overzicht</h3>
-
-        {loading && <div style={{ padding: 12 }}>Laden…</div>}
-        {err && <div style={{ padding: 12, color: 'var(--danger, #b00020)' }}>{err}</div>}
-
-        {!loading && !err && (
-          <div style={{ overflowX: 'auto' }}>
-            <table className="table">
-              <thead>
-                <tr>
-                  <th style={{ width: 80 }}>ID</th>
-                  <th>Naam</th>
-                  <th>E-mail</th>
-                  <th style={{ width: 130 }}>Acties</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(!list || list.length === 0) && (
-                  <tr>
-                    <td colSpan={4} style={{ color: 'var(--muted)' }}>Nog geen cliënten.</td>
-                  </tr>
-                )}
-                {list?.map((c) => (
-                  <tr key={c.id}>
-                    <td>#{c.id}</td>
-                    <td>{c.name}</td>
-                    <td>{c.email || '—'}</td>
-                    <td>
-                      <Link href={`/clients/${c.id}`} className="backlink">Openen →</Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      <div style={{ height: 24 }} />
-    </div>
+        </body>
+      </html>
   );
 }
