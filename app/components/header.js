@@ -30,3 +30,16 @@ export const Header = () => {
     </header>
   );
 };
+import InstallPWAButton from './install-pwa-button';
+
+export function Header() {
+  return (
+    <header className="topbar">
+      {/* ... jouw bestaande header ... */}
+      <nav className="nav">
+        {/* ... jouw links ... */}
+        <InstallPWAButton />
+      </nav>
+    </header>
+  );
+}
