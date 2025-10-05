@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 export const Logo = () => (
-    <span className="brand">
+    <div className="brand">
         <Link href="/">
             <Image
                 src="/logoappel.jpg"
@@ -12,8 +12,10 @@ export const Logo = () => (
                 className="brand__logo"
                 priority
             />
-            <span className="company-name">De Groene Appel</span>
-            <span className="brand__subtitle">diëtistenpraktijk</span>
         </Link>
-  </span>
+        <div className='brand__text'>
+            <span>De Groene Appel</span>
+            <span className='brand__subtitle'>diëtistenpraktijk</span>
+        </div>
+    </div>
 );

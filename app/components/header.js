@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { Logo } from './logo';
 import { Navigation } from './navigation';
+import { Profile } from './profile';
 
 const pages = [
   { name: 'Cliënten', href: '/clients' },
-  { name: 'Voedings Schema', href: '/ai' },
-  { name: 'Voedings Advies', href: '/ai' },
+  { name: 'Voedingsschemas', href: '/voedingsschemas' },
+  { name: 'Voedingsadvies', href: '/voedingsadvies' },
 ];
 
 export const Header = () => {
@@ -20,7 +21,10 @@ export const Header = () => {
   return (
     <header className="topbar">
       <div className="topbar__inner">
-        <Logo />
+        <div className='toolbar'>
+          <Logo />
+          <Profile name="chantal" image="chantal.avif" onLogout={ () => { console.log("log uit")} } />
+        </div>
         <Navigation
           pages={pages}
           activePageName={activePageName}
