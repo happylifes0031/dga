@@ -1,27 +1,42 @@
 'use client';
 
+import { useRouter } from "next/navigation";
 import { useState } from 'react';
 import { Logo } from './logo';
 import { Navigation } from './navigation';
 import InstallPWAButton from './install-pwa-button';
+import { Profile } from './profile';
 
 const pages = [
-  { name: 'Agenda', href: '/' },
   { name: 'Cliënten', href: '/clients' },
-  { name: 'Voedings Advies', href: '/ai' },
+  { name: 'Voedingsschemas', href: '/voedingsschemas' },
+  { name: 'Voedingsadvies', href: '/voedingsadvies' },
 ];
 
 export const Header = () => {
+  const router = useRouter();
   const [activePageName, setActivePageName] = useState('Agenda');
 
   const clickedPageName = (pageName) => {
     setActivePageName(pageName);
   };
 
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // TODO: Afhandelen van login (API-call, redirect, etc)
+    //alert(`Ingelogd met: ${email}`);
+    router.push("/"); // stuurt naar de hoofdpagina
+  };
+
+
   return (
     <header className="topbar">
-      <div className="container topbar__inner">
-        <Logo />
+      <div className="topbar__inner">
+        <div className='toolbar'>
+          <Logo />
+          <Profile name="chantal" image="chantal.avif" onLogout={handleSubmit} />
+        </div>
         <Navigation
           pages={pages}
           activePageName={activePageName}
