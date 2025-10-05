@@ -4,7 +4,7 @@
 import '../styling/globals.css';
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import RegisterSW from './components/register-sw'; // laat staan als je deze file hebt
+import RegisterSW from '../components/register-sw'; // laat staan als je deze file hebt
 
 export default function RootLayout({ children }) {
   const [email, setEmail] = useState("");
