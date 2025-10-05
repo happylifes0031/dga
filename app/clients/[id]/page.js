@@ -3,6 +3,8 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState, use } from 'react';
+import { Header } from '../../components/header';
+import '../../styling/clients.css';
 
 export default function ClientPage({ params }) {
   const { id } = use(params);
@@ -72,166 +74,155 @@ export default function ClientPage({ params }) {
     refresh();
   }
 
-  if (!client) return <div style={{ padding: 24 }}>Laden…</div>;
+  if (!client) return <html><body><div style={{ padding: 24 }}>Laden…</div></body></html>;
 
   return (
-    <div>
-      {/* Header met teruglink */}
-      <div className="page-header">
-        <Link href="/clients" className="backlink">← Terug naar overzicht</Link>
-        <h1 className="page-title">#{client.id} {client.name}</h1>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
-          <button className="" onClick={save} disabled={saving}>
-            {saving ? 'Opslaan…' : 'Opslaan'}
-          </button>
-        </div>
-      </div>
-
-      {/* Layout */}
-      <div className="grid-2" style={{ alignItems: 'start' }}>
-        {/* Gegevenskaart */}
-        <div className="card">
-          <div style={{ display: 'grid', gap: 14 }}>
-            <div style={{ textAlign: 'center' }}>
-              <img
-                src={client.photoUrl || '/images/avatar-placeholder.svg'}
-                alt=""
-                className="avatar avatar--xl"
-              />
-              <div style={{ marginTop: 8 }}>
-                <label className="select" style={{ display: 'inline-block', cursor: 'pointer' }}>
-                  Profielfoto kiezen
-                  <input
-                    type="file"
-                    accept="image/*"
-                    style={{ display: 'none' }}
-                    onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])}
-                  />
-                </label>
+    <html>
+      <body>
+        <div className='page-wrapper'>
+          <Header />
+          <div className='container'>
+            <div>
+              {/* Header met teruglink */}
+              <div className="page-header">
+                <Link href="/clients" className="backlink">← Terug naar overzicht</Link>
+                <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+                  <button className="" onClick={save} disabled={saving}>
+                    {saving ? 'Opslaan…' : 'Opslaan'}
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <div>
-              <label>Naam</label>
-              <input className="select" value={client.name || ''} onChange={(e) => update('name', e.target.value)} />
-            </div>
 
-            <div>
-              <label>E-mail</label>
-              <input className="select" value={client.email || ''} onChange={(e) => update('email', e.target.value)} />
-            </div>
+              {/* Gegevenskaart */}
+              <div className="card">
+                <div className='client-personal'>
+                  <div className='client-profile-image'>
+                    <h1 className="page-title">{client.name}</h1>
+                    <div style={{ textAlign: 'center' }}>
+                      <img
+                        src={client.photoUrl || '/images/avatar-placeholder.svg'}
+                        alt=""
+                        className="avatar avatar--xl"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <label>{client.dateOfBirth.substring(0, 10)}</label>
+                  </div>
+                  <div>
+                    <label>{client.gender}</label>
+                  </div>
+                
+                  <div>
+                    <label>{client.email}</label>
+                  </div>
 
-            <div>
-              <label>Telefoon</label>
-              <input className="select" value={client.phone || ''} onChange={(e) => update('phone', e.target.value)} />
-            </div>
+                  <div>
+                    <label>{client.phone}</label>
+                  </div>
 
-            <div className="grid-2">
-              <div>
-                <label>Geboortedatum</label>
-                <input
-                  type="date"
-                  className="select"
-                  value={client.dateOfBirth ? client.dateOfBirth.substring(0, 10) : ''}
-                  onChange={(e) => update('dateOfBirth', e.target.value)}
-                />
+                  <div>
+                    <label>{client.address} </label>
+                  </div>
+
+                </div>
               </div>
-              <div>
-                <label>Geslacht</label>
-                <select
-                  className="select"
-                  value={client.gender || 'ONBEKEND'}
-                  onChange={(e) => update('gender', e.target.value)}
-                >
-                  <option value="MAN">MAN</option>
-                  <option value="VROUW">VROUW</option>
-                  <option value="OVERIG">OVERIG</option>
-                  <option value="ONBEKEND">ONBEKEND</option>
-                </select>
+
+              {/* Layout */}
+              <div className="grid-2" style={{ alignItems: 'start' }}>
+
+                {/* Metingenkaart */}
+                <div className="card">
+                  <h4 style={{ marginTop: 0 }}>Medisch beeld:</h4>
+                    <div>
+                      <label>Diagnose 1: {client.dateOfBirth.substring(0, 10)}</label>
+                    </div>
+                    <div>
+                      <label>Diagnose 2: {client.gender}</label>
+                    </div>
+                  
+                    <div>
+                      <label>Medicijn 1: {client.gender}</label>
+                    </div>
+
+                    <div>
+                      <label>Medicijn 2: {client.gender}</label>
+                    </div>
+
+                    <div>
+                      <label>Medicijn 3:{client.gender} </label>
+                    </div>
+                </div>
               </div>
+
+
+              {/* Metingenkaart */}
+              <div className="card">
+                <h2 style={{ marginTop: 0 }}>Persoonlijke Meetingen</h2>
+
+                <div style={{ overflowX: 'auto' }}>
+                  <div>
+                    <div>
+                      <span>Datum: 25-05-2505</span>
+                      <span>Tijd: 19:13</span>
+                    </div>
+                    <table className="table-measurements">
+                      
+                      <thead>
+                        <tr>
+
+                          <th>Gewicht (kg)</th>
+                          <th>Calorieën (kcal)</th>
+                          <th>Eiwitten (g)</th>
+                          <th>Vetten (g)</th>
+                          <th>Koolhydraten (g)</th>
+                          <th>Opmerkingen</th>
+                        </tr>
+                      </thead>
+                      
+                      <tbody>
+                        {(!client.metingen || client.metingen.length === 0) && (
+                          <tr><td colSpan={9} style={{ color: 'var(--muted)' }}>Nog geen metingen.</td></tr>
+                        )}
+                      </tbody>
+
+                    </table>
+                    <br />
+                    <table className="table-measurements">
+
+                      <thead>
+                        <tr>
+                          <th>Water in name (ml)</th>
+                          <th>Uren slaap</th>
+                          <th>Type sport</th>
+                          <th>Sport duur (min)</th>
+                          <th>Energie (1/10)</th>
+                          <th>Stemming </th>
+                          <th>Vetten (g)</th>
+                          <th>Koolhydraten (g)</th>
+                          <th>Dieet/Voeding Opmerkingen</th>
+                          <th>BMI</th>
+                        </tr>
+                      </thead>
+                      
+                      <tbody>
+                        {(!client.metingen || client.metingen.length === 0) && (
+                          <tr><td colSpan={9} style={{ color: 'var(--muted)' }}>Nog geen metingen.</td></tr>
+                        )}
+                      </tbody>
+
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ height: 24 }} />
             </div>
-
-            <div>
-              <label>Diëtist-ID</label>
-              <input
-                className="select"
-                type="number"
-                value={client.dietistId ?? ''}
-                onChange={(e) => update('dietistId', Number(e.target.value))}
-              />
-            </div>
-
-            <div>
-              <label>Adres</label>
-              <input className="select" value={client.address || ''} onChange={(e) => update('address', e.target.value)} />
-            </div>
-
-            <div>
-              <label>Notities</label>
-              <textarea className="select" rows={6} value={client.notes || ''} onChange={(e) => update('notes', e.target.value)} />
-            </div>
-
-            <div style={{ textAlign: 'right' }}>
-              <button className="select" onClick={save} disabled={saving}>
-                {saving ? 'Opslaan…' : 'Opslaan'}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Metingenkaart */}
-        <div className="card">
-          <h3 style={{ marginTop: 0 }}>Metingen</h3>
-
-          <div className="grid-2" style={{ marginBottom: 10 }}>
-            <div>
-              <label>Lengte (cm)</label>
-              <input
-                className="select"
-                inputMode="numeric"
-                value={nieuwMeting.lengteCm}
-                onChange={(e) => setNieuwMeting({ ...nieuwMeting, lengteCm: e.target.value })}
-              />
-            </div>
-            <div>
-              <label>Gewicht (kg)</label>
-              <input
-                className="select"
-                inputMode="numeric"
-                value={nieuwMeting.gewichtKg}
-                onChange={(e) => setNieuwMeting({ ...nieuwMeting, gewichtKg: e.target.value })}
-              />
-            </div>
-          </div>
-
-          <div style={{ textAlign: 'right', marginBottom: 12 }}>
-            <button className="select" onClick={addMeting}>Meting toevoegen</button>
-          </div>
-
-          <div style={{ overflowX: 'auto' }}>
-            <table className="table">
-              <thead>
-                <tr><th>Datum</th><th>Lengte (cm)</th><th>Gewicht (kg)</th><th>BMI</th></tr>
-              </thead>
-              <tbody>
-                {(!client.metingen || client.metingen.length === 0) && (
-                  <tr><td colSpan={4} style={{ color: 'var(--muted)' }}>Nog geen metingen.</td></tr>
-                )}
-                {client.metingen?.map((x) => (
-                  <tr key={x.id}>
-                    <td>{new Date(x.datum).toLocaleString('nl-NL')}</td>
-                    <td>{x.lengteCm ?? '—'}</td>
-                    <td>{x.gewichtKg ?? '—'}</td>
-                    <td>{x.bmi ?? '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
           </div>
         </div>
-      </div>
-
-      <div style={{ height: 24 }} />
-    </div>
+      </body>
+    </html>
   );
 }
