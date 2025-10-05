@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Logo } from './logo';
 import { Navigation } from './navigation';
+import InstallPWAButton from './install-pwa-button';
 
 const pages = [
   { name: 'Agenda', href: '/' },
@@ -26,20 +27,9 @@ export const Header = () => {
           activePageName={activePageName}
           clickedPageName={clickedPageName}
         />
+        <InstallPWAButton />
       </div>
     </header>
   );
 };
-import InstallPWAButton from './install-pwa-button';
 
-export function Header() {
-  return (
-    <header className="topbar">
-      {/* ... jouw bestaande header ... */}
-      <nav className="nav">
-        {/* ... jouw links ... */}
-        <InstallPWAButton />
-      </nav>
-    </header>
-  );
-}
