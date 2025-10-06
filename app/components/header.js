@@ -9,7 +9,7 @@ import { Profile } from './profile';
 
 const pages = [
   { name: 'Cliënten', href: '/clients' },
-  { name: 'Voedingsschemas', href: '/voedingsschemas' },
+  { name: 'Voedingsschemas', href: '/mealplans' },
   { name: 'Voedingsadvies', href: '/voedingsadvies' },
 ];
 
