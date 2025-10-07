@@ -3,7 +3,7 @@ import { Navigation } from './navigation';
 
 export const SelectionDropDown = ({ arrayContent, selectedID, selectedMethod, selectTitle }) => (
   <div className="selection-dropdown">
-    <label>Selecteer diëtist: </label>
+    <label>{selectTitle}: </label>
     <select
       className="select"
       value={selectedID || ''} // Dit moet de id zijn
