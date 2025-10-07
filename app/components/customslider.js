@@ -14,14 +14,15 @@ import './style-components.css';
 export const CustomRangeSlider = ({
   min = 0,
   max = 100,
+  initial = 50,
   step = 1,
   title='',
   onChange = () => {},
 }) => {
-  const [left, setLeft] = useState(min);
+  const [left, setLeft] = useState(initial);
   const [right, setRight] = useState(max + 10);
   // plus 10 is a hack to make is slide completely to the right, fine for now
-  const [currentValue, setcurrentValue] = useState();
+  const [currentValue, setcurrentValue] = useState(initial);
   const rangeRef = useRef(null);
 
   // Keep callers informed
@@ -42,7 +43,7 @@ export const CustomRangeSlider = ({
             <div className="min-max-display">Min: {min}</div>
             {/* Invisible native range inputs for accessibility and handles */}
             <input
-              type="range"
+              type="range" 
               min={min}
               max={max}
               step={step}

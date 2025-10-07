@@ -43,13 +43,15 @@ export default function MealPlanningPage() {
                     <div className='sliders-column'>
                         <CustomRangeSlider 
                             min={4.0}
-                            max={6.0}
+                            max={10.0}
+                            initial={6}
                             step={0.1}
                             title={'Zout'}
                         />
                         <CustomRangeSlider 
                             min={80}
                             max={150}
+                            initial={90}
                             step={1}
                             title={'Eiwit'}
                         />
