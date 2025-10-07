@@ -54,19 +54,7 @@ a:hover{ text-decoration: underline; }
 
 }
 
-.selection-dropdown{
-  display: flex;
-  justify-content: center;
-  flex-grow: 1;
-  margin: 10px 0;
-}
 
-.selection-dropdown label{
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  margin-right: 10px;
-}
 
 
 /* ======================= Topbar ========================== */
@@ -606,4 +594,10 @@ button.secondary{
   .client-form button {
   }
 
+}
+
+.sliders-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
