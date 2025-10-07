@@ -64,3 +64,20 @@ input[type=range] {
     color:var(--brand-green);
     line-height: 24px;
 }
+
+
+
+
+.selection-dropdown{
+  display: flex;
+  justify-content: start;
+  flex-grow: 1;
+  margin: 10px 0;
+}
+
+.selection-dropdown label{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-right: 10px;
+}

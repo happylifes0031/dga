@@ -7,7 +7,7 @@ export const SelectionDropDown = ({ arrayContent, selectedID, selectedMethod, se
     <select
       className="select"
       value={selectedID || ''} // Dit moet de id zijn
-      onChange={selectedMethod}
+      onChange={(e) => selectedMethod(e.target.value)}
     >
       <option value="">-- {selectTitle} --</option>
       {arrayContent?.map((d, i) => (

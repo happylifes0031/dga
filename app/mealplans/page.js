@@ -14,6 +14,7 @@ export default function MealPlanningPage() {
   const [err, setErr] = useState('');
   const [form, setForm] = useState({ naam: '', email: '' });
   const [saving, setSaving] = useState(false);
+  const [preDefinedMeal, setPreDefinedMeal] = useState(1);
 
   
   return (
@@ -30,8 +31,8 @@ export default function MealPlanningPage() {
                   
                   <SelectionDropDown 
                     arrayContent={[{id:1, name:'Fitness Spiergroei'},{id:2, name:'Nierziekte'}]} 
-                    selectedID={1} 
-                    selectedMethod={ ()=>{} } 
+                    selectedID={preDefinedMeal} 
+                    selectedMethod={(res) => { setPreDefinedMeal(res)}} 
                     selectTitle={"Selecteer schema"}
                   />
 
