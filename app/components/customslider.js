@@ -55,7 +55,7 @@ export const CustomRangeSlider = ({
               aria-label="Lower value"
             />
 
-            <div className="min-max-display">Max:{max}</div>
+            <div className="min-max-display">Max: {max}</div>
 
 
           {/* Tiny helper: show current range */}
