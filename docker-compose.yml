@@ -1,21 +1,18 @@
 version: "3.9"
 
 services:
-  # Next.js frontend (3004 → 3000)
   app:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: dietagenda-app
-    command: npm run dev -- -p 3000   # <-- BELANGRIJK: dev mode i.p.v. start
     ports:
       - "3004:3000"
     environment:
       DATABASE_URL: "file:./dev.db"
-      NODE_ENV: "development"        # <-- ook dev mode
+      NODE_ENV: "production"
       PORT: "3000"
     volumes:
-      - .:/app                       # bind mount wist je .next build → dus dev
       - ./data/uploads:/app/public/uploads
     env_file:
       - ./.env
