@@ -26,7 +26,7 @@ export const Header = () => {
     e.preventDefault();
     // TODO: Afhandelen van login (API-call, redirect, etc)
     //alert(`Ingelogd met: ${email}`);
-    router.push("/"); // stuurt naar de hoofdpagina
+    //router.push("/"); // stuurt naar de hoofdpagina
   };
 
 

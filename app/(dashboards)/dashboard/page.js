@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Header } from '../components/header';
-import '../styling/globals.css';
+import { Header } from '../../components/header';
+import '../../styling/globals.css';
 
 
 /* ======================================================= */
@@ -63,13 +63,8 @@ export default function AgendaPage() {
   );
 
   return (
-    <html lang="nl">
-      <body>
-        <div className='page-wrapper'>
-            <Header />
-        </div>
-        <div></div>
-      </body>
-    </html>
+    <div className='page-wrapper'>
+        
+    </div>
   );
 }

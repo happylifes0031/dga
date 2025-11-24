@@ -1,10 +1,9 @@
-// app/clients/page.js
 'use client';
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Header } from '../components/header';
-import '../styling/globals.css';
+import { Header } from '../../components/header';
+import '../../styling/globals.css';
 
 export default function Voedingsschema() {
   const [list, setList] = useState(null);
@@ -61,15 +60,10 @@ export default function Voedingsschema() {
 
   
   return (
-    <html>
-      <body>
-          <div className='page-wrapper'>
-            <Header />
-              <div className='container'>
-                <h1>Voedingsadvies</h1>
-              </div>
-            </div>
-        </body>
-      </html>
+    <div className='page-wrapper'>
+      <div className='container'>
+        <h1>Voedingsadvies</h1>
+      </div>
+    </div>
   );
 }

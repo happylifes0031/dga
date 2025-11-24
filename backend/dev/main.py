@@ -5,6 +5,7 @@ from typing import Optional
 from fastapi.middleware.cors import CORSMiddleware
 import sqlite3
 
+#uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 
 app = FastAPI()
 
@@ -94,6 +95,38 @@ async def get_clients(
         rows = cur.fetchall()
 
     return [dict(row) for row in rows]
+
+
+# --- Optie 3: gecombineerde response (clients + measurements) ---
+@app.get("/clients_with_measurements")
+async def get_clients_with_measurements(
+    dietistId: Optional[int] = Query(None),
+    clientId: Optional[int] = Query(None)
+):
+    """
+    Stuurt zowel clients als bioimpedance_measurements terug in één JSON-object.
+    """
+    with get_db_connection() as conn:
+        cur = conn.cursor()
+
+        # Clients
+        if dietistId is not None:
+            cur.execute("SELECT * FROM Client WHERE dietistId = ?", (dietistId,))
+        else:
+            cur.execute("SELECT * FROM Client;")
+        clients = [dict(r) for r in cur.fetchall()]
+
+        # Measurements (optioneel filteren op clientId)
+        if clientId is not None:
+            cur.execute("SELECT * FROM bioimpedance_measurements WHERE clientId = ?", (clientId,))
+        else:
+            cur.execute("SELECT * FROM bioimpedance_measurements;")
+        measurements = [dict(r) for r in cur.fetchall()]
+
+    return {
+        "clients": clients,
+        "bioimpedance_measurements": measurements
+    }
 
 
 @app.get("/dietist")
