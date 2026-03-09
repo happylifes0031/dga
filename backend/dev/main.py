@@ -74,6 +74,7 @@ appointments = [
 
 UPLOAD_DIR = (Path(__file__).resolve().parents[2] / "public" / "uploads" / "clients")
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+DB_PATH = Path(__file__).resolve().parents[2] / "data" / "dev.db"
 
 
 class ClientCreate(BaseModel):
@@ -102,7 +103,7 @@ class PhotoUpload(BaseModel):
 
 
 def get_db_connection():
-    conn = sqlite3.connect("../../data/dev.db")
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row  # zodat je dict-achtige resultaten krijgt
     return conn
 
@@ -129,12 +130,12 @@ async def get_clients(
 ):
     with get_db_connection() as conn:
         cur = conn.cursor()
-        if id is None:
-            cur.execute("SELECT * FROM Client;")
-        elif dietistId is not None:
+        if dietistId is not None:
             cur.execute("SELECT * FROM Client WHERE dietistId = ?", (dietistId,))
-        else:
+        elif id is not None:
             cur.execute("SELECT * FROM Client WHERE id = ?", (id,))
+        else:
+            cur.execute("SELECT * FROM Client;")
         rows = cur.fetchall()
 
     return [serialize_client(row) for row in rows]

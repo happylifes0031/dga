@@ -45,3 +45,4 @@ docker-compose.override.yml
 # Misc packages/archives
 *.tgz
 *.tar.gz
+.env.local

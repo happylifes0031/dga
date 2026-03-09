@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-// Verplaats globale CSS-import naar app/layout.js of pages/_app.js
-// import '../../styling/globals.css';
+import '../../styling/clients.css';
 
 export default function ClientsPage() {
   const [list, setList] = useState(null);
@@ -97,15 +96,45 @@ export default function ClientsPage() {
   }
 
   return (
-    <div className='page-wrapper'>
-      <div className='container'>
-        <div className="card">
-          <h3 style={{ marginTop: 0 }}>Overzicht</h3>
+    <div className="page-wrapper">
+      <div className="container" style={{ padding: '24px 16px 40px' }}>
+        <div className="card" style={{ marginBottom: 16 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 16, alignItems: 'center' }}>
+            <div>
+              <div className="badge" style={{ marginBottom: 10 }}>Cliënten</div>
+              <h1 style={{ margin: 0 }}>Cliëntenoverzicht</h1>
+              <p style={{ margin: '8px 0 0', color: 'var(--muted)' }}>
+                Beheer cliënten, open dossiers en voeg snel nieuwe personen toe.
+              </p>
+            </div>
 
-          {loading && <div style={{ padding: 12 }}>Laden…</div>}
-          {err && <div style={{ padding: 12, color: 'var(--danger, #b00020)' }}>{err}</div>}
+            <div
+              style={{
+                minWidth: 180,
+                padding: '14px 16px',
+                borderRadius: 14,
+                background: 'var(--brand-green-3)',
+              }}
+            >
+              <div style={{ color: '#31440c', fontSize: 13, marginBottom: 6 }}>Totaal cliënten</div>
+              <div style={{ fontSize: 28, fontWeight: 700, color: '#223108' }}>{list?.length ?? 0}</div>
+            </div>
+          </div>
+        </div>
 
-          {!loading && !err && (
+        {err && (
+          <div className="card" style={{ marginBottom: 16, color: 'var(--danger, #b00020)' }}>
+            {err}
+          </div>
+        )}
+
+        <div className="grid-2" style={{ alignItems: 'start' }}>
+          <div className="card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <h2 style={{ margin: 0 }}>Overzicht</h2>
+              {loading && <span className="badge">Laden…</span>}
+            </div>
+
             <div style={{ overflowX: 'auto' }}>
               <table className="table">
                 <thead>
@@ -117,7 +146,7 @@ export default function ClientsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {(!list || list.length === 0) && (
+                  {!loading && (!list || list.length === 0) && (
                     <tr>
                       <td colSpan={4} style={{ color: 'var(--muted)' }}>Nog geen cliënten.</td>
                     </tr>
@@ -125,7 +154,7 @@ export default function ClientsPage() {
                   {list?.map((c) => (
                     <tr key={c.id ?? c.naam}>
                       <td>#{c.id}</td>
-                      <td>{c.naam}</td>
+                      <td style={{ fontWeight: 600 }}>{c.naam}</td>
                       <td>{c.email || '—'}</td>
                       <td>
                         <Link href={`/clients/${c.id}`} className="backlink">Openen →</Link>
@@ -135,39 +164,46 @@ export default function ClientsPage() {
                 </tbody>
               </table>
             </div>
-          )}
-        </div>
+          </div>
 
-        <div style={{ height: 24 }} />
+          <div className="card" style={{ marginBottom: 16 }}>
+            <h2 style={{ margin: 0 }}>Nieuwe cliënt</h2>
+            <p style={{ margin: '0 0 4px', color: 'var(--muted)' }}>
+              Voeg een cliënt toe aan de huidige praktijkdatabase.
+            </p>
 
-        {/* Nieuwe cliënt */}
-        <div className="card" style={{ marginBottom: 16 }}>
-          <h3 style={{ marginTop: 0 }}>Nieuwe cliënt</h3>
-          <form onSubmit={createClient} className="grid-2" style={{ alignItems: 'end', gap: 12 }}>
-            <div className="client-form-wrapper">
-              <div className="client-form">
-                <label>Naam</label>
-                <input
-                  value={form.naam}
-                  onChange={(e) => setForm({ ...form, naam: e.target.value })}
-                  placeholder="Voor- en achternaam"
-                  required
-                />
-                <label>E-mail (optioneel)</label>
-                <input
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="naam@voorbeeld.nl"
-                />
+            <form onSubmit={createClient}>
+              <div style={{ display: 'grid', gap: 14 }}>
+                <div>
+                  <label>Naam</label>
+                  <input
+                    className="select"
+                    value={form.naam}
+                    onChange={(e) => setForm({ ...form, naam: e.target.value })}
+                    placeholder="Voor- en achternaam"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label>E-mail (optioneel)</label>
+                  <input
+                    className="select"
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    placeholder="naam@voorbeeld.nl"
+                  />
+                </div>
+
+                <div style={{ textAlign: 'right' }}>
+                  <button className="select" type="submit" disabled={saving}>
+                    {saving ? 'Toevoegen…' : 'Cliënt toevoegen'}
+                  </button>
+                </div>
               </div>
-              <div style={{ gridColumn: '1 / -1', textAlign: 'right' }}>
-                <button type="submit" disabled={saving}>
-                  {saving ? 'Toevoegen…' : 'Toevoegen'}
-                </button>
-              </div>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
       </div>
     </div>
