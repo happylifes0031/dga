@@ -11,11 +11,29 @@ export default function ClientPage({ params }) {
   const [nieuwMeting, setNieuwMeting] = useState({ lengteCm: '', gewichtKg: '' });
 
   const refresh = useCallback(async () => {
-    const res = await fetch(`http://localhost:8000/clients_with_measurements?id=${id}`, { cache: 'no-store' });
+    const res = await fetch(`http://localhost:8000/clients_with_measurements?clientId=${id}`, { cache: 'no-store' });
     const data = await res.json();
-    
-    console.log('client data', data);
-    if (res.ok) setClient(...data);
+
+    if (res.ok) {
+      const baseClient = Array.isArray(data?.clients) ? data.clients[0] ?? null : null;
+      const metingen = (Array.isArray(data?.bioimpedance_measurements) ? data.bioimpedance_measurements : []).map((item) => ({
+        id: item.id,
+        datum: item.measurement_date,
+        lengteCm: null,
+        gewichtKg: item.weight_kg,
+        bmi: item.bmi,
+      }));
+
+      setClient(
+        baseClient
+          ? {
+              ...baseClient,
+              phone: baseClient.phone ?? '',
+              metingen,
+            }
+          : null
+      );
+    }
   }, [id]);
 
   useEffect(() => { refresh(); }, [refresh]);
@@ -34,7 +52,6 @@ export default function ClientPage({ params }) {
           name: client.name ?? '',
           email: client.email ?? null,
           phone: client.phone ?? null,
-          address: client.address ?? null,
           notes: client.notes ?? null,
           gender: client.gender ?? 'ONBEKEND',
           dateOfBirth: client.dateOfBirth || null,
@@ -105,7 +122,7 @@ export default function ClientPage({ params }) {
                 </div>
                 
                 <div>
-                  <label>{client.dateOfBirth.substring(0, 10)}</label>
+                  <label>{client.dateOfBirth ? client.dateOfBirth.substring(0, 10) : 'Geen geboortedatum'}</label>
                 </div>
                 <div>
                   <label>{client.gender}</label>
@@ -116,11 +133,7 @@ export default function ClientPage({ params }) {
                 </div>
 
                 <div>
-                  <label>{client.phone}</label>
-                </div>
-
-                <div>
-                  <label>{client.address} </label>
+                  <label>{client.phone || 'Geen telefoonnummer'}</label>
                 </div>
 
               </div>
@@ -133,7 +146,7 @@ export default function ClientPage({ params }) {
               <div className="card">
                 <h4 style={{ marginTop: 0 }}>Medisch beeld:</h4>
                   <div>
-                    <label>Diagnose 1: {client.dateOfBirth.substring(0, 10)}</label>
+                    <label>Diagnose 1: {client.dateOfBirth ? client.dateOfBirth.substring(0, 10) : 'Onbekend'}</label>
                   </div>
                   <div>
                     <label>Diagnose 2: {client.gender}</label>

@@ -15,7 +15,7 @@ export default function LoginPage() {
     e.preventDefault();
     // TODO: Afhandelen van login (API-call, redirect, etc)
     //alert(`Ingelogd met: ${email}`);
-    router.push("/clients"); // stuurt naar de hoofdpagina
+    router.push("/dashboard"); // stuurt naar het dashboard
   };
 
    return (

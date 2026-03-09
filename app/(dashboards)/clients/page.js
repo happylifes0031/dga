@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 // Verplaats globale CSS-import naar app/layout.js of pages/_app.js
 // import '../../styling/globals.css';
 
@@ -16,7 +16,7 @@ export default function ClientsPage() {
   // const BASE = process.env.NEXT_PUBLIC_API_BASE || 'http://localhost:8000';
   const BASE = 'http://localhost:8000';
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setErr('');
     try {
@@ -42,11 +42,31 @@ export default function ClientsPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-  
-  }, []);
+    let isActive = true;
+
+    async function loadWithRetry() {
+      await load();
+
+      if (!isActive) {
+        return;
+      }
+
+      window.setTimeout(() => {
+        if (isActive) {
+          load();
+        }
+      }, 1200);
+    }
+
+    loadWithRetry();
+
+    return () => {
+      isActive = false;
+    };
+  }, [load]);
 
   async function createClient(e) {
     e.preventDefault();
@@ -65,6 +85,7 @@ export default function ClientsPage() {
       });
       if (!res.ok) {
         const msg = await res.text();
+        throw new Error(msg || 'Fout bij opslaan');
       }
       setForm({ naam: '', email: '' });
       await load();

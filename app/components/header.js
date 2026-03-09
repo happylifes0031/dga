@@ -8,6 +8,7 @@ import InstallPWAButton from './install-pwa-button';
 import { Profile } from './profile';
 
 const pages = [
+  { name: 'Dashboard', href: '/dashboard' },
   { name: 'Cliënten', href: '/clients' },
   { name: 'Voedingsschemas', href: '/mealplans' },
   { name: 'Voedingsadvies', href: '/voedingsadvies' },
@@ -47,4 +48,3 @@ export const Header = () => {
     </header>
   );
 };
-

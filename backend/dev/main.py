@@ -1,8 +1,13 @@
 # main.py
+import base64
+import binascii
 import os
-from fastapi import FastAPI, Query
-from typing import Optional
+import uuid
+from pathlib import Path
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from typing import Optional
 import sqlite3
 
 #uvicorn main:app --host 0.0.0.0 --port 8000 --reload
@@ -67,11 +72,49 @@ appointments = [
     }
 ]
 
+UPLOAD_DIR = (Path(__file__).resolve().parents[2] / "public" / "uploads" / "clients")
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+
+class ClientCreate(BaseModel):
+    naam: str
+    email: Optional[str] = None
+    dietistId: int
+
+
+class ClientUpdate(BaseModel):
+    name: str
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    notes: Optional[str] = None
+    gender: Optional[str] = "ONBEKEND"
+    dateOfBirth: Optional[str] = None
+    dietistId: Optional[int] = None
+
+
+class MetricCreate(BaseModel):
+    lengteCm: Optional[float] = None
+    gewichtKg: Optional[float] = None
+
+
+class PhotoUpload(BaseModel):
+    imageBase64: str
+
 
 def get_db_connection():
-    conn = sqlite3.connect("prisma/dev.db")
+    conn = sqlite3.connect("../../data/dev.db")
     conn.row_factory = sqlite3.Row  # zodat je dict-achtige resultaten krijgt
     return conn
+
+
+def serialize_client(row):
+    if row is None:
+        return None
+
+    data = dict(row)
+    data["phone"] = data.get("phonenumber")
+    data.pop("phonenumber", None)
+    return data
 
 
 @app.get("/")
@@ -94,7 +137,62 @@ async def get_clients(
             cur.execute("SELECT * FROM Client WHERE id = ?", (id,))
         rows = cur.fetchall()
 
-    return [dict(row) for row in rows]
+    return [serialize_client(row) for row in rows]
+
+
+@app.post("/clients")
+async def create_client(payload: ClientCreate):
+    with get_db_connection() as conn:
+        cur = conn.cursor()
+        public_id = f"client-{uuid.uuid4().hex[:12]}"
+        cur.execute(
+            """
+            INSERT INTO Client (name, email, gender, dietistId, publicId)
+            VALUES (?, ?, 'ONBEKEND', ?, ?)
+            """,
+            (payload.naam.strip(), payload.email, payload.dietistId, public_id),
+        )
+        conn.commit()
+        client_id = cur.lastrowid
+
+        cur.execute("SELECT * FROM Client WHERE id = ?", (client_id,))
+        row = cur.fetchone()
+
+    return serialize_client(row)
+
+
+@app.put("/clients/{client_id}")
+async def update_client(client_id: int, payload: ClientUpdate):
+    with get_db_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM Client WHERE id = ?", (client_id,))
+        existing = cur.fetchone()
+        if not existing:
+            raise HTTPException(status_code=404, detail="Client niet gevonden")
+
+        cur.execute(
+            """
+            UPDATE Client
+            SET name = ?, email = ?, phonenumber = ?, dateOfBirth = ?, gender = ?, notes = ?, dietistId = ?
+            WHERE id = ?
+            """,
+            (
+                payload.name.strip(),
+                payload.email,
+                payload.phone,
+                payload.dateOfBirth,
+                payload.gender or "ONBEKEND",
+                payload.notes,
+                payload.dietistId if payload.dietistId is not None else existing["dietistId"],
+                client_id,
+            ),
+        )
+        conn.commit()
+
+        cur.execute("SELECT * FROM Client WHERE id = ?", (client_id,))
+        row = cur.fetchone()
+
+    return serialize_client(row)
 
 
 # --- Optie 3: gecombineerde response (clients + measurements) ---
@@ -110,11 +208,13 @@ async def get_clients_with_measurements(
         cur = conn.cursor()
 
         # Clients
-        if dietistId is not None:
+        if clientId is not None:
+            cur.execute("SELECT * FROM Client WHERE id = ?", (clientId,))
+        elif dietistId is not None:
             cur.execute("SELECT * FROM Client WHERE dietistId = ?", (dietistId,))
         else:
             cur.execute("SELECT * FROM Client;")
-        clients = [dict(r) for r in cur.fetchall()]
+        clients = [serialize_client(r) for r in cur.fetchall()]
 
         # Measurements (optioneel filteren op clientId)
         if clientId is not None:
@@ -127,6 +227,77 @@ async def get_clients_with_measurements(
         "clients": clients,
         "bioimpedance_measurements": measurements
     }
+
+
+@app.post("/clients/{client_id}/metrics")
+async def create_client_metric(client_id: int, payload: MetricCreate):
+    with get_db_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM Client WHERE id = ?", (client_id,))
+        existing = cur.fetchone()
+        if not existing:
+            raise HTTPException(status_code=404, detail="Client niet gevonden")
+
+        bmi = None
+        if payload.lengteCm and payload.gewichtKg and payload.lengteCm > 0:
+            lengte_m = payload.lengteCm / 100
+            bmi = round(payload.gewichtKg / (lengte_m * lengte_m), 1)
+
+        cur.execute(
+            """
+            INSERT INTO bioimpedance_measurements (clientId, weight_kg, bmi)
+            VALUES (?, ?, ?)
+            """,
+            (client_id, payload.gewichtKg, bmi),
+        )
+        conn.commit()
+        metric_id = cur.lastrowid
+
+        cur.execute("SELECT * FROM bioimpedance_measurements WHERE id = ?", (metric_id,))
+        row = cur.fetchone()
+
+    return dict(row) if row else None
+
+
+@app.post("/clients/{client_id}/photo")
+async def upload_client_photo(client_id: int, payload: PhotoUpload):
+    if "," not in payload.imageBase64:
+        raise HTTPException(status_code=400, detail="Ongeldige afbeeldingsdata")
+
+    header, encoded = payload.imageBase64.split(",", 1)
+    extension = "png"
+    if "image/jpeg" in header:
+        extension = "jpg"
+    elif "image/webp" in header:
+        extension = "webp"
+
+    try:
+        image_bytes = base64.b64decode(encoded)
+    except binascii.Error as exc:
+        raise HTTPException(status_code=400, detail="Base64 afbeelding ongeldig") from exc
+
+    filename = f"client-{client_id}-{uuid.uuid4().hex[:8]}.{extension}"
+    file_path = UPLOAD_DIR / filename
+    file_path.write_bytes(image_bytes)
+
+    photo_url = f"/uploads/clients/{filename}"
+
+    with get_db_connection() as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM Client WHERE id = ?", (client_id,))
+        existing = cur.fetchone()
+        if not existing:
+            if file_path.exists():
+                file_path.unlink()
+            raise HTTPException(status_code=404, detail="Client niet gevonden")
+
+        cur.execute(
+            "UPDATE Client SET photoUrl = ? WHERE id = ?",
+            (photo_url, client_id),
+        )
+        conn.commit()
+
+    return {"ok": True, "photoUrl": photo_url}
 
 
 @app.get("/dietist")
